@@ -182,12 +182,18 @@ export function stopDebate(roomId: string): void {
 }
 
 export function taggedAgents(content: string): AgentId[] {
-  const tags = content.toLowerCase().matchAll(/(?:^|[\s,;:(])@(anti|codex)(?![\p{L}\p{N}_-])/gu);
+  const lower = content.toLowerCase();
+  if (/(?:^|[\s,;:(])@all(?![\p{L}\p{N}_-])/u.test(lower)) {
+    return ['anti', 'codex'];
+  }
+  const tags = lower.matchAll(/(?:^|[\s,;:(])@(anti|codex)(?![\p{L}\p{N}_-])/gu);
   return [...new Set(Array.from(tags, tag => tag[1] as AgentId))];
 }
 
 export function handleBossMentions(roomId: string, content: string): void {
-  const agents = taggedAgents(content);
+  const room = getRoom(roomId);
+  const agents =
+    room?.roomType === 'dm' && room.dmAgent ? [room.dmAgent] : taggedAgents(content);
   if (!agents.length) return;
   const messages = listMessages(roomId, 20).filter(m => m.status !== 'streaming');
   const turns = agents.map(agent => ({ agent, messages }));

@@ -63,8 +63,11 @@ export function buildPlanningPrompt(params: {
       .join('\n');
   });
 
+  const isDm = room.roomType === 'dm';
   return [
-    `Bạn là ${selfName} đang ở trong phòng chat nhóm "${room.name}" cùng Đại ca (chủ dự án) và ${partnerName}.`,
+    isDm
+      ? `Bạn là ${selfName} đang nhắn riêng 1-1 với Đại ca (chủ dự án).`
+      : `Bạn là ${selfName} đang ở trong phòng chat nhóm "${room.name}" cùng Đại ca (chủ dự án) và ${partnerName}.`,
     room.description ? `Mục tiêu phòng: ${room.description}` : '',
     room.workspacePath ? `Thư mục dự án đang gắn: ${room.workspacePath} (hiện ở chế độ chỉ đọc để bàn kế hoạch, không sửa file).` : '',
     myRole ? `Vai trò của bạn (${selfName}): ${myRole}` : '',

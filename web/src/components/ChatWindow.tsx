@@ -160,6 +160,8 @@ export function ChatWindow({
   const msgMap = new Map(messages.map((m) => [m.id, m]));
   const hasUserMessages = messages.some((m) => m.sender !== 'system');
   const hasWorkspace = Boolean(room.workspacePath.trim());
+  const isDm = room.roomType === 'dm' && Boolean(room.dmAgent);
+  const dmName = room.dmAgent === 'anti' ? 'Anti' : room.dmAgent === 'codex' ? 'Codex' : room.name;
 
   return (
     <section className="flex h-full min-w-0 flex-1 flex-col bg-[var(--bg)]">
@@ -174,38 +176,60 @@ export function ChatWindow({
           >
             <ArrowLeft size={18} strokeWidth={1.6} />
           </button>
-          <div className="min-w-0">
-            <h1 className="truncate text-[15px] font-bold text-[var(--text-primary)]">
-              {room.name}
-            </h1>
-            <div className="flex items-center gap-2.5 text-[12px] text-[var(--text-muted)]">
-              <button
-                type="button"
-                title="Cài đặt Anti"
-                onClick={() => onOpenSettings('agents', 'anti')}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-md font-semibold transition-colors hover:text-[var(--anti)]"
-              >
-                <AvatarBadge sender="anti" size={18} />
-                <span className={activeAgent === 'anti' ? 'text-[var(--approve)]' : ''}>Anti</span>
-                <SlidersHorizontal size={11} strokeWidth={1.6} />
-              </button>
-              <button
-                type="button"
-                title="Cài đặt Codex"
-                onClick={() => onOpenSettings('agents', 'codex')}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-md font-semibold transition-colors hover:text-[var(--codex)]"
-              >
-                <AvatarBadge sender="codex" size={18} />
-                <span className={activeAgent === 'codex' ? 'text-[var(--approve)]' : ''}>Codex</span>
-                <SlidersHorizontal size={11} strokeWidth={1.6} />
-              </button>
-              {hasWorkspace && (
-                <span className="hidden items-center gap-1 truncate sm:inline-flex">
-                  <Folder size={12} strokeWidth={1.6} />
-                  <span className="font-mono-num max-w-[160px] truncate text-[11px]">
-                    {room.workspacePath}
+          <div className="flex min-w-0 items-center gap-2.5">
+            {isDm && room.dmAgent && (
+              <AvatarBadge sender={room.dmAgent} size={34} />
+            )}
+            <div className="min-w-0">
+              <h1 className="truncate text-[15px] font-bold text-[var(--text-primary)]">
+                {room.name}
+              </h1>
+              {isDm && room.dmAgent ? (
+                <div className="flex items-center gap-2 text-[12px] text-[var(--text-muted)]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-[var(--approve)]" />
+                    {activeAgent === room.dmAgent ? 'Đang trả lời...' : 'Đang hoạt động'}
                   </span>
-                </span>
+                  <button
+                    type="button"
+                    onClick={() => onOpenSettings('agents', room.dmAgent!)}
+                    className="inline-flex items-center gap-1 font-semibold hover:text-[var(--accent)]"
+                  >
+                    <SlidersHorizontal size={11} strokeWidth={1.6} />
+                    Model
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2.5 text-[12px] text-[var(--text-muted)]">
+                  <button
+                    type="button"
+                    title="Cài đặt Anti"
+                    onClick={() => onOpenSettings('agents', 'anti')}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-md font-semibold transition-colors hover:text-[var(--anti)]"
+                  >
+                    <AvatarBadge sender="anti" size={18} />
+                    <span className={activeAgent === 'anti' ? 'text-[var(--approve)]' : ''}>Anti</span>
+                    <SlidersHorizontal size={11} strokeWidth={1.6} />
+                  </button>
+                  <button
+                    type="button"
+                    title="Cài đặt Codex"
+                    onClick={() => onOpenSettings('agents', 'codex')}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-md font-semibold transition-colors hover:text-[var(--codex)]"
+                  >
+                    <AvatarBadge sender="codex" size={18} />
+                    <span className={activeAgent === 'codex' ? 'text-[var(--approve)]' : ''}>Codex</span>
+                    <SlidersHorizontal size={11} strokeWidth={1.6} />
+                  </button>
+                  {hasWorkspace && (
+                    <span className="hidden items-center gap-1 truncate sm:inline-flex">
+                      <Folder size={12} strokeWidth={1.6} />
+                      <span className="font-mono-num max-w-[160px] truncate text-[11px]">
+                        {room.workspacePath}
+                      </span>
+                    </span>
+                  )}
+                </div>
               )}
             </div>
           </div>
@@ -258,10 +282,12 @@ export function ChatWindow({
               <div className="flex flex-col items-center text-center">
                 <PastureEmptyArt className="mb-2" />
                 <h2 className="text-[16px] font-bold text-[var(--text-primary)]">
-                  Bắt đầu trong phòng {room.name}
+                  {isDm ? `Nhắn riêng với ${dmName}` : `Bắt đầu trong phòng ${room.name}`}
                 </h2>
                 <p className="mt-1 max-w-md text-[13px] text-[var(--text-secondary)]">
-                  Tag @Anti hoặc @Codex để trao đổi kế hoạch. Khi chưa có tag, tin nhắn chỉ lưu làm ghi chú.
+                  {isDm
+                    ? `Mọi tin nhắn gửi tại đây đều được ${dmName} trả lời trực tiếp, không cần @tag.`
+                    : 'Tag @Anti hoặc @Codex để trao đổi kế hoạch. Khi chưa có tag, tin nhắn chỉ lưu làm ghi chú.'}
                 </p>
               </div>
 
@@ -412,25 +438,27 @@ export function ChatWindow({
             </div>
           )}
 
-          {/* One-tap mention bar */}
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5">
-              {MENTIONS.map((m) => (
-                <button
-                  key={m.tag}
-                  type="button"
-                  onClick={() => appendQuickMention(m.tag)}
-                  className="font-mono-num rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 text-[11.5px] font-semibold shadow-[var(--shadow-sm)] transition-colors hover:border-[var(--accent)]"
-                  style={{ color: m.tone }}
-                >
-                  {m.tag}
-                </button>
-              ))}
+          {/* One-tap mention bar (only in group rooms) */}
+          {!isDm && (
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                {MENTIONS.map((m) => (
+                  <button
+                    key={m.tag}
+                    type="button"
+                    onClick={() => appendQuickMention(m.tag)}
+                    className="font-mono-num rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 text-[11.5px] font-semibold shadow-[var(--shadow-sm)] transition-colors hover:border-[var(--accent)]"
+                    style={{ color: m.tone }}
+                  >
+                    {m.tag}
+                  </button>
+                ))}
+              </div>
+              <span className="hidden text-[11px] text-[var(--text-muted)] sm:inline">
+                Enter để gửi · Shift+Enter xuống dòng
+              </span>
             </div>
-            <span className="hidden text-[11px] text-[var(--text-muted)] sm:inline">
-              Enter để gửi · Shift+Enter xuống dòng
-            </span>
-          </div>
+          )}
 
           <div className="flex items-end gap-2">
             <Button
@@ -449,7 +477,11 @@ export function ChatWindow({
               value={text}
               onChange={(e) => handleInputChange(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Nhắn tin, chọn @Anti hoặc @Codex để gọi trợ lý"
+              placeholder={
+                isDm
+                  ? `Nhắn riêng cho ${dmName}...`
+                  : 'Nhắn tin, chọn @Anti hoặc @Codex để gọi trợ lý'
+              }
               className="max-h-36 min-h-[42px] flex-1 resize-none rounded-3xl border-[1.5px] border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2.5 text-[14px] leading-snug text-[var(--text-primary)] shadow-[var(--shadow-sm)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
             />
 

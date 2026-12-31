@@ -350,6 +350,7 @@ export default function App() {
         const next = prev.filter((r) => r.id !== roomId);
         if (activeRoomId === roomId) {
           setActiveRoomId(next[0]?.id ?? null);
+          setMobileView('list');
         }
         return next;
       });
@@ -459,6 +460,7 @@ export default function App() {
               onClose={() => setShowRightPanel(false)}
               onOpenPlanDetail={(plan) => setDetailPlan(plan)}
               onOpenNewPlan={() => setShowNewPlan(true)}
+              onDeleteRoom={handleDeleteRoom}
               onToast={pushToast}
               onUpdateRoom={async (patch) => {
                 const { room } = await api.updateRoom(activeRoom.id, patch);

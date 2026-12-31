@@ -263,6 +263,15 @@ export function createApiRouter(port: number): express.Router {
 
   router.delete('/rooms/:id', (req: Request, res: Response) => {
     const roomId = String(req.params.id);
+    const existing = getRoom(roomId);
+    if (!existing) {
+      res.status(404).json({ error: 'Không tìm thấy phòng' });
+      return;
+    }
+    if (existing.roomType === 'dm') {
+      res.status(400).json({ error: 'Không thể xóa cuộc trò chuyện riêng mặc định' });
+      return;
+    }
     stopDebate(roomId);
     const deleted = deleteRoom(roomId);
     if (!deleted) {

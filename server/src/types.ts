@@ -11,6 +11,8 @@ export interface Room {
   name: string;
   description: string;
   workspacePath: string;
+  roomType: 'group' | 'dm';
+  dmAgent: AgentId | null;
   antiRole: string;
   codexRole: string;
   antiSessionId: string | null;

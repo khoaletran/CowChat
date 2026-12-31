@@ -6,12 +6,13 @@ import {
   Plus,
   Save,
   SlidersHorizontal,
+  Trash2,
   X,
 } from 'lucide-react';
 import type { Plan, Room } from '../types';
 import { PastureEmptyArt } from './FarmIcons';
 import { FolderPicker } from './FolderPicker';
-import { Badge, Button } from './ui/Primitives';
+import { Badge, Button, Modal } from './ui/Primitives';
 
 interface RightPanelProps {
   room: Room;
@@ -20,6 +21,7 @@ interface RightPanelProps {
   onOpenPlanDetail: (plan: Plan) => void;
   onOpenNewPlan: () => void;
   onUpdateRoom: (patch: Partial<Room>) => Promise<void>;
+  onDeleteRoom: (roomId: string) => Promise<void>;
   onToast: (tone: 'success' | 'error' | 'info', message: string) => void;
 }
 
@@ -40,6 +42,7 @@ export function RightPanel({
   onOpenPlanDetail,
   onOpenNewPlan,
   onUpdateRoom,
+  onDeleteRoom,
   onToast,
 }: RightPanelProps) {
   const [tab, setTab] = useState<'plans' | 'room'>('plans');
@@ -47,6 +50,8 @@ export function RightPanel({
   const [workspacePath, setWorkspacePath] = useState(room.workspacePath);
   const [description, setDescription] = useState(room.description);
   const [savingRoom, setSavingRoom] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const filteredPlans = plans.filter((p) => {
     if (filter === 'active') return p.status === 'discussing' || p.status === 'changes_requested';
@@ -234,9 +239,67 @@ export function RightPanel({
                 {savingRoom ? 'Đang lưu' : 'Lưu cấu hình phòng'}
               </Button>
             </section>
+
+            {room.roomType !== 'dm' && (
+              <section className="rounded-3xl border border-[var(--reject)]/25 bg-[var(--reject-soft)]/50 p-4">
+                <div className="mb-1 text-[13px] font-bold text-[var(--reject)]">Xóa phòng</div>
+                <p className="mb-3 text-[12px] text-[var(--text-secondary)]">
+                  Xóa vĩnh viễn toàn bộ tin nhắn và thẻ kế hoạch trong phòng này.
+                </p>
+                <Button
+                  variant="danger"
+                  size="sm"
+                  onClick={() => setConfirmDelete(true)}
+                  className="w-full"
+                >
+                  <Trash2 size={13} strokeWidth={1.7} />
+                  Xóa phòng này
+                </Button>
+              </section>
+            )}
           </div>
         )}
       </div>
+
+      {confirmDelete && (
+        <Modal
+          title="Xóa phòng nhóm?"
+          subtitle={`Phòng "${room.name}"`}
+          maxWidthClass="max-w-sm"
+          onClose={() => !deleting && setConfirmDelete(false)}
+          footer={
+            <>
+              <Button
+                variant="secondary"
+                disabled={deleting}
+                onClick={() => setConfirmDelete(false)}
+              >
+                Hủy
+              </Button>
+              <Button
+                variant="danger"
+                disabled={deleting}
+                onClick={async () => {
+                  setDeleting(true);
+                  try {
+                    await onDeleteRoom(room.id);
+                    setConfirmDelete(false);
+                  } finally {
+                    setDeleting(false);
+                  }
+                }}
+              >
+                <Trash2 size={14} strokeWidth={1.7} />
+                {deleting ? 'Đang xóa' : 'Xóa phòng'}
+              </Button>
+            </>
+          }
+        >
+          <p className="p-5 text-[13.5px] leading-relaxed text-[var(--text-secondary)]">
+            Toàn bộ tin nhắn và thẻ kế hoạch trong phòng này sẽ bị xóa vĩnh viễn.
+          </p>
+        </Modal>
+      )}
     </aside>
   );
 }

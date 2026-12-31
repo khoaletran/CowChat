@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import type {
   DebateStatus,
+  AgentId,
   Message,
   MessageStatus,
   Plan,
@@ -120,6 +121,8 @@ function mapRoom(row: Record<string, unknown>): Room {
     name: String(row.name),
     description: String(row.description ?? ''),
     workspacePath: String(row.workspace_path ?? ''),
+    roomType: row.room_type === 'dm' ? 'dm' : 'group',
+    dmAgent: row.dm_agent === 'anti' || row.dm_agent === 'codex' ? (row.dm_agent as AgentId) : null,
     antiRole: String(row.anti_role ?? ''),
     codexRole: String(row.codex_role ?? ''),
     antiSessionId: row.anti_session_id ? String(row.anti_session_id) : null,
@@ -191,8 +194,37 @@ function mapPlan(row: Record<string, unknown>, votes: Vote[]): Plan {
 
 initSchema();
 
+// Safe schema migration for room_type and dm_agent on existing databases
+const roomCols = db.prepare('PRAGMA table_info(rooms)').all() as { name: string }[];
+const hasRoomType = roomCols.some((c) => c.name === 'room_type');
+const hasDmAgent = roomCols.some((c) => c.name === 'dm_agent');
+if (!hasRoomType) {
+  db.exec("ALTER TABLE rooms ADD COLUMN room_type TEXT NOT NULL DEFAULT 'group';");
+}
+if (!hasDmAgent) {
+  db.exec('ALTER TABLE rooms ADD COLUMN dm_agent TEXT;');
+}
+
+// Seed permanent 1-on-1 DM rooms for Anti and Codex
+function ensureDmRoom(id: string, agent: AgentId, name: string, description: string) {
+  const existing = db.prepare('SELECT id FROM rooms WHERE id = ?').get(id) as { id: string } | undefined;
+  if (existing) return;
+  const ts = nowIso();
+  db.prepare(`
+    INSERT INTO rooms (
+      id, name, description, workspace_path, room_type, dm_agent,
+      anti_role, codex_role, debate_status, max_turns, current_turn, created_at, updated_at
+    ) VALUES (?, ?, ?, '', 'dm', ?, '', '', 'idle', 6, 0, ?, ?)
+  `).run(id, name, description, agent, ts, ts);
+}
+
+ensureDmRoom('dm-anti', 'anti', 'Anti', 'Nhắn riêng 1-1 với Anti (không cần @tag)');
+ensureDmRoom('dm-codex', 'codex', 'Codex', 'Nhắn riêng 1-1 với Codex (không cần @tag)');
+
 // Seed a starter room on fresh database so the app has immediate context.
-const roomCount = db.prepare('SELECT COUNT(*) as cnt FROM rooms').get() as { cnt: number };
+const roomCount = db
+  .prepare("SELECT COUNT(*) as cnt FROM rooms WHERE room_type = 'group'")
+  .get() as { cnt: number };
 if (roomCount.cnt === 0) {
   const ts = nowIso();
   const seedRoomId = 'room-starter';
@@ -373,6 +405,10 @@ export function updateRoom(
 }
 
 export function deleteRoom(roomId: string): boolean {
+  const row = db.prepare('SELECT room_type FROM rooms WHERE id = ?').get(roomId) as
+    | { room_type?: string }
+    | undefined;
+  if (!row || row.room_type === 'dm') return false;
   const res = db.prepare('DELETE FROM rooms WHERE id = ?').run(roomId);
   return res.changes > 0;
 }
