@@ -1,14 +1,7 @@
 import { FolderPicker } from './FolderPicker';
 import { useMemo, useState, type FormEvent } from 'react';
-import {
-  Folder,
-  Moon,
-  Plus,
-  Search,
-  Sun,
-  Trash2,
-  X,
-} from 'lucide-react';
+import { HelpCircle, Moon, Plus, Search, Settings, Sun, Trash2, X } from 'lucide-react';
+import { Folder } from 'lucide-react';
 import type { Room } from '../types';
 import { CowLogo } from './FarmIcons';
 
@@ -17,6 +10,8 @@ interface SidebarProps {
   activeRoomId: string | null;
   dark: boolean;
   onToggleTheme: () => void;
+  onOpenSettings: () => void;
+  onOpenHelp: () => void;
   onSelectRoom: (roomId: string) => void;
   onCreateRoom: (payload: {
     name: string;
@@ -55,6 +50,8 @@ export function Sidebar({
   activeRoomId,
   dark,
   onToggleTheme,
+  onOpenSettings,
+  onOpenHelp,
   onSelectRoom,
   onCreateRoom,
   onDeleteRoom,
@@ -218,15 +215,33 @@ export function Sidebar({
         )}
       </div>
 
-      <div className="border-t border-[var(--border)] p-3">
+      <div className="flex flex-col gap-1.5 border-t border-[var(--border)] p-3">
         <button
           type="button"
           onClick={() => setShowCreate(true)}
-          className="flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-[var(--surface-subtle)] text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-hover)]"
+          className="flex h-9 w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] text-[13px] font-semibold text-white shadow-[var(--shadow-sm)] transition-colors hover:bg-[var(--accent-hover)]"
         >
-          <Plus size={15} strokeWidth={1.5} />
+          <Plus size={15} strokeWidth={1.75} />
           Tạo phòng
         </button>
+        <div className="grid grid-cols-2 gap-1.5">
+          <button
+            type="button"
+            onClick={onOpenSettings}
+            className="flex h-8 items-center justify-center gap-1.5 rounded-lg bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+          >
+            <Settings size={14} strokeWidth={1.6} />
+            Cài đặt
+          </button>
+          <button
+            type="button"
+            onClick={onOpenHelp}
+            className="flex h-8 items-center justify-center gap-1.5 rounded-lg bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+          >
+            <HelpCircle size={14} strokeWidth={1.6} />
+            Hướng dẫn
+          </button>
+        </div>
       </div>
 
       {showCreate && (

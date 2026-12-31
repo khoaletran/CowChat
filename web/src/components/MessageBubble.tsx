@@ -1,6 +1,6 @@
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Check, CornerUpLeft, Eye, Flame, ThumbsUp } from 'lucide-react';
+import { Check, CornerUpLeft, Eye, Flame, RotateCcw, Settings, ThumbsUp } from 'lucide-react';
 import type { Message, Plan, ReactionKind, VoteDecision } from '../types';
 import { AvatarBadge } from './FarmIcons';
 import { PlanCard } from './PlanCard';
@@ -98,7 +98,7 @@ export function MessageBubble({
 
         <div className="relative flex w-full flex-col" style={{ alignItems: isBoss ? 'flex-end' : 'flex-start' }}>
           <div
-            className={`relative rounded-2xl px-3.5 py-2.5 text-[14px] leading-relaxed ${
+            className={`msg-bubble relative rounded-2xl px-3.5 py-2.5 text-[14px] leading-relaxed shadow-[var(--shadow-sm)] ${
               isBoss
                 ? 'rounded-tr-sm bg-[var(--accent)] text-white'
                 : message.status === 'error'
@@ -126,6 +126,27 @@ export function MessageBubble({
                 <span className="text-[13px] opacity-70">Đang xử lý...</span>
               )}
             </div>
+
+            {message.status === 'error' && !isBoss && (
+              <div className="mt-2.5 flex flex-wrap gap-2 border-t border-[var(--reject)]/20 pt-2">
+                <button
+                  type="button"
+                  onClick={() => onProfile(isAnti ? 'anti' : 'codex')}
+                  className="inline-flex h-7 items-center gap-1 rounded-lg bg-[var(--surface)] px-2.5 text-[11.5px] font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-subtle)]"
+                >
+                  <Settings size={12} strokeWidth={1.75} />
+                  Mở cài đặt
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onReply(message)}
+                  className="inline-flex h-7 items-center gap-1 rounded-lg bg-[var(--surface)] px-2.5 text-[11.5px] font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-subtle)]"
+                >
+                  <RotateCcw size={12} strokeWidth={1.75} />
+                  Thử lại
+                </button>
+              </div>
+            )}
 
             {isBoss && (
               <div className="font-mono-num mt-1 text-right text-[10.5px] text-white/75">

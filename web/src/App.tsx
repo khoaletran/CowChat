@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChatWindow } from './components/ChatWindow';
 import { PastureEmptyArt } from './components/FarmIcons';
+import { HelpModal } from './components/HelpModal';
+import { NewPlanModal } from './components/NewPlanModal';
 import { PinGate } from './components/PinGate';
 import { PlanDetailModal } from './components/PlanDetailModal';
 import { RightPanel } from './components/RightPanel';
+import { SettingsModal, type SettingsTab } from './components/SettingsModal';
 import { Sidebar } from './components/Sidebar';
+import { ToastViewport, type ToastItem } from './components/ui/Primitives';
 import { api, createWsUrl } from './lib/api';
 import type {
   AgentId,
@@ -25,9 +29,16 @@ export default function App() {
       return false;
     }
   });
+  const [density, setDensity] = useState<'comfortable' | 'compact'>(() => {
+    try {
+      return localStorage.getItem('cowchat_density') === 'compact' ? 'compact' : 'comfortable';
+    } catch {
+      return 'comfortable';
+    }
+  });
   const [locked, setLocked] = useState(false);
   const [ready, setReady] = useState(false);
-  const [errorBanner, setErrorBanner] = useState('');
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   const [rooms, setRooms] = useState<Room[]>([]);
   const [activeRoomId, setActiveRoomId] = useState<string | null>(null);
@@ -41,6 +52,13 @@ export default function App() {
   const [showRightPanel, setShowRightPanel] = useState(true);
   const [mobileView, setMobileView] = useState<'list' | 'chat'>('list');
   const [detailPlan, setDetailPlan] = useState<Plan | null>(null);
+  const [showNewPlan, setShowNewPlan] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
+  const [settingsState, setSettingsState] = useState<{
+    open: boolean;
+    tab: SettingsTab;
+    agent: AgentId;
+  }>({ open: false, tab: 'agents', agent: 'anti' });
 
   const wsRef = useRef<WebSocket | null>(null);
 
@@ -53,11 +71,33 @@ export default function App() {
     }
   }, [dark]);
 
-  const showError = (err: unknown) => {
-    const msg = err instanceof Error ? err.message : 'Có lỗi xảy ra';
-    setErrorBanner(msg);
-    setTimeout(() => setErrorBanner(''), 4000);
-  };
+  useEffect(() => {
+    document.body.classList.toggle('density-compact', density === 'compact');
+    try {
+      localStorage.setItem('cowchat_density', density);
+    } catch {
+      // ignore
+    }
+  }, [density]);
+
+  const dismissToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  const pushToast = useCallback((tone: ToastItem['tone'], message: string) => {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    setToasts((prev) => [...prev.slice(-3), { id, tone, message }]);
+    window.setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 4000);
+  }, []);
+
+  const showError = useCallback(
+    (err: unknown) => {
+      pushToast('error', err instanceof Error ? err.message : 'Có lỗi xảy ra');
+    },
+    [pushToast]
+  );
 
   const loadHealth = useCallback(async () => {
     try {
@@ -68,18 +108,21 @@ export default function App() {
     }
   }, []);
 
-  const loadRoomData = useCallback(async (roomId: string) => {
-    try {
-      const [msgRes, planRes] = await Promise.all([
-        api.listMessages(roomId),
-        api.listPlans(roomId),
-      ]);
-      setMessagesByRoom((prev) => ({ ...prev, [roomId]: msgRes.messages }));
-      setPlansByRoom((prev) => ({ ...prev, [roomId]: planRes.plans }));
-    } catch (err) {
-      showError(err);
-    }
-  }, []);
+  const loadRoomData = useCallback(
+    async (roomId: string) => {
+      try {
+        const [msgRes, planRes] = await Promise.all([
+          api.listMessages(roomId),
+          api.listPlans(roomId),
+        ]);
+        setMessagesByRoom((prev) => ({ ...prev, [roomId]: msgRes.messages }));
+        setPlansByRoom((prev) => ({ ...prev, [roomId]: planRes.plans }));
+      } catch (err) {
+        showError(err);
+      }
+    },
+    [showError]
+  );
 
   const bootstrap = useCallback(async () => {
     try {
@@ -88,7 +131,8 @@ export default function App() {
       setLocked(false);
       setRooms(list);
       if (list.length > 0) {
-        const firstId = activeRoomId && list.some((r) => r.id === activeRoomId) ? activeRoomId : list[0].id;
+        const firstId =
+          activeRoomId && list.some((r) => r.id === activeRoomId) ? activeRoomId : list[0].id;
         setActiveRoomId(firstId);
         await loadRoomData(firstId);
       }
@@ -102,7 +146,7 @@ export default function App() {
         setReady(true);
       }
     }
-  }, [activeRoomId, loadHealth, loadRoomData]);
+  }, [activeRoomId, loadHealth, loadRoomData, showError]);
 
   useEffect(() => {
     void bootstrap();
@@ -267,6 +311,10 @@ export default function App() {
   const activePlans = activeRoom ? plansByRoom[activeRoom.id] ?? [] : [];
   const activeTyping = activeRoom ? typingByRoom[activeRoom.id] ?? {} : {};
 
+  const openSettings = (tab: SettingsTab = 'agents', agent: AgentId = 'anti') => {
+    setSettingsState({ open: true, tab, agent });
+  };
+
   const handleSelectRoom = (roomId: string) => {
     setActiveRoomId(roomId);
     setMobileView('chat');
@@ -281,6 +329,7 @@ export default function App() {
     workspacePath: string;
     antiRole: string;
     codexRole: string;
+    maxTurns?: number;
   }) => {
     try {
       const { room } = await api.createRoom(payload);
@@ -288,6 +337,7 @@ export default function App() {
       setActiveRoomId(room.id);
       setMobileView('chat');
       await loadRoomData(room.id);
+      pushToast('success', `Đã tạo phòng "${room.name}"`);
     } catch (err) {
       showError(err);
     }
@@ -303,6 +353,7 @@ export default function App() {
         }
         return next;
       });
+      pushToast('info', 'Đã xóa phòng');
     } catch (err) {
       showError(err);
     }
@@ -310,11 +361,7 @@ export default function App() {
 
   return (
     <div className="flex h-full w-full overflow-hidden bg-[var(--bg)]">
-      {errorBanner && (
-        <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-[var(--reject)] px-4 py-2 text-[13px] font-medium text-white">
-          {errorBanner}
-        </div>
-      )}
+      <ToastViewport toasts={toasts} onDismiss={dismissToast} />
 
       {/* Left Sidebar */}
       <div className={`${mobileView === 'list' ? 'flex w-full' : 'hidden'} md:flex md:w-auto`}>
@@ -323,6 +370,8 @@ export default function App() {
           activeRoomId={activeRoom?.id ?? null}
           dark={dark}
           onToggleTheme={() => setDark((d) => !d)}
+          onOpenSettings={() => openSettings('agents', 'anti')}
+          onOpenHelp={() => setShowHelp(true)}
           onSelectRoom={handleSelectRoom}
           onCreateRoom={handleCreateRoom}
           onDeleteRoom={handleDeleteRoom}
@@ -339,6 +388,10 @@ export default function App() {
             typing={activeTyping}
             onBackMobile={() => setMobileView('list')}
             onToggleRightPanel={() => setShowRightPanel((v) => !v)}
+            onOpenSettings={openSettings}
+            onOpenHelp={() => setShowHelp(true)}
+            onOpenNewPlan={() => setShowNewPlan(true)}
+            onToast={pushToast}
             onSendMessage={async (content, replyToId) => {
               try {
                 await api.sendMessage(activeRoom.id, content, replyToId);
@@ -353,16 +406,10 @@ export default function App() {
                 showError(err);
               }
             }}
-            onCreatePlan={async (payload) => {
-              try {
-                await api.createPlan(activeRoom.id, payload);
-              } catch (err) {
-                showError(err);
-              }
-            }}
             onVote={async (planId: string, decision: VoteDecision, comment: string) => {
               try {
                 await api.votePlan(planId, decision, comment);
+                pushToast('success', 'Đã ghi nhận phiếu bầu');
               } catch (err) {
                 showError(err);
               }
@@ -370,6 +417,7 @@ export default function App() {
             onFinalize={async (planId: string, status: 'approved' | 'rejected') => {
               try {
                 await api.finalizePlan(planId, status);
+                pushToast('success', status === 'approved' ? 'Đã chốt kế hoạch' : 'Đã bác bỏ kế hoạch');
               } catch (err) {
                 showError(err);
               }
@@ -377,6 +425,7 @@ export default function App() {
             onDispatch={async (planId: string, order: 'codex-first' | 'anti-first') => {
               try {
                 await api.dispatchPlan(planId, order);
+                pushToast('info', 'Đã bắt đầu giao việc');
               } catch (err) {
                 showError(err);
               }
@@ -385,6 +434,7 @@ export default function App() {
             onStopDebate={async () => {
               try {
                 await api.stopDebate(activeRoom.id);
+                pushToast('info', 'Đã dừng lượt chạy');
               } catch (err) {
                 showError(err);
               }
@@ -398,7 +448,7 @@ export default function App() {
         )}
       </div>
 
-      {/* Right Panel */}
+      {/* Contextual Right Panel */}
       {activeRoom && showRightPanel && (
         <div className="fixed inset-0 z-40 flex justify-end bg-black/35 lg:static lg:z-auto lg:bg-transparent">
           <div className="h-full w-full max-w-[320px] lg:w-auto">
@@ -406,25 +456,48 @@ export default function App() {
               key={activeRoom.id}
               room={activeRoom}
               plans={activePlans}
-              health={health}
               onClose={() => setShowRightPanel(false)}
               onOpenPlanDetail={(plan) => setDetailPlan(plan)}
+              onOpenNewPlan={() => setShowNewPlan(true)}
+              onToast={pushToast}
               onUpdateRoom={async (patch) => {
-                try {
-                  const { room } = await api.updateRoom(activeRoom.id, patch);
-                  setRooms((prev) => prev.map((r) => (r.id === room.id ? { ...r, ...room } : r)));
-                } catch (err) {
-                  showError(err);
-                }
+                const { room } = await api.updateRoom(activeRoom.id, patch);
+                setRooms((prev) => prev.map((r) => (r.id === room.id ? { ...r, ...room } : r)));
               }}
-              onRefreshHealth={loadHealth}
             />
           </div>
         </div>
       )}
 
+      {showNewPlan && activeRoom && (
+        <NewPlanModal
+          onClose={() => setShowNewPlan(false)}
+          onSubmit={async (payload) => {
+            await api.createPlan(activeRoom.id, payload);
+            pushToast('success', 'Đã gửi thẻ kế hoạch');
+          }}
+        />
+      )}
+
       {detailPlan && (
         <PlanDetailModal plan={detailPlan} onClose={() => setDetailPlan(null)} />
+      )}
+
+      {showHelp && <HelpModal onClose={() => setShowHelp(false)} />}
+
+      {settingsState.open && (
+        <SettingsModal
+          initialTab={settingsState.tab}
+          initialAgent={settingsState.agent}
+          health={health}
+          dark={dark}
+          density={density}
+          onToggleTheme={setDark}
+          onChangeDensity={setDensity}
+          onRefreshHealth={loadHealth}
+          onToast={pushToast}
+          onClose={() => setSettingsState((s) => ({ ...s, open: false }))}
+        />
       )}
     </div>
   );

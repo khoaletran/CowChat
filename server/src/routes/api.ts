@@ -31,6 +31,8 @@ import {
 import type { AgentId, ReactionKind, SenderId, VoteDecision } from '../types.js';
 import { broadcast } from '../ws.js';
 
+import { runAgy } from '../agents/agyAdapter.js';
+import { runCodex } from '../agents/codexAdapter.js';
 import { profileOptions, saveProfile } from '../agents/profiles.js';
 
 const execFileAsync = promisify(execFile);
@@ -185,6 +187,34 @@ export function createApiRouter(port: number): express.Router {
       return res.status(400).json({ error: 'Hãy chọn lại model, mức suy luận và chế độ hợp lệ.' });
     }
     res.json({ ok: true });
+  });
+
+  router.post('/agents/:agent/test', async (req, res) => {
+    const { agent } = req.params;
+    if (agent !== 'anti' && agent !== 'codex') return res.sendStatus(404);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 25000);
+    const started = Date.now();
+    try {
+      const prompt = 'Trả lời đúng 2 từ tiếng Việt: sẵn sàng';
+      const result =
+        agent === 'anti'
+          ? await runAgy({ prompt, mode: 'plan', signal: controller.signal })
+          : await runCodex({ prompt, mode: 'plan', signal: controller.signal });
+      res.json({
+        ok: true,
+        reply: result.text.slice(0, 120),
+        durationMs: Date.now() - started,
+      });
+    } catch (err) {
+      res.status(200).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'Không kiểm tra được kết nối CLI.',
+        durationMs: Date.now() - started,
+      });
+    } finally {
+      clearTimeout(timer);
+    }
   });
 
   router.get('/rooms', (_req: Request, res: Response) => {

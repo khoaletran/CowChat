@@ -59,6 +59,11 @@ export const api = {
   profile: (agent: AgentId) => request<ProfileOptions>('/profiles/' + agent),
   saveProfile: (agent: AgentId, profile: Profile) =>
     request<{ ok: boolean }>('/profiles/' + agent, { method: 'PUT', body: JSON.stringify(profile) }),
+  testAgent: (agent: AgentId) =>
+    request<{ ok: boolean; reply?: string; error?: string; durationMs?: number }>(
+      `/agents/${agent}/test`,
+      { method: 'POST', body: '{}' }
+    ),
   chooseFolder: () => request<{ path: string }>('/choose-folder', { method: 'POST', body: '{}' }),
   health: () => request<HealthInfo>('/health'),
   authStatus: () => request<{ pinEnabled: boolean }>('/auth/status'),
