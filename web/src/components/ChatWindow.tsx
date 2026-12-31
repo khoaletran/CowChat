@@ -1,11 +1,12 @@
+import { api } from '../lib/api';
+import { FolderPicker } from './FolderPicker';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import {
   ArrowLeft,
+  SlidersHorizontal,
   ClipboardPlus,
   Folder,
   PanelRight,
-  Pause,
-  Play,
   Send,
   Square,
   X,
@@ -18,6 +19,8 @@ import type {
   Room,
   VoteDecision,
 } from '../types';
+import { AgentProfile } from './AgentProfile';
+import { AvatarBadge } from './FarmIcons';
 import { MessageBubble } from './MessageBubble';
 import { NewPlanModal } from './NewPlanModal';
 
@@ -41,16 +44,12 @@ interface ChatWindowProps {
   onFinalize: (planId: string, status: 'approved' | 'rejected') => Promise<void>;
   onDispatch: (planId: string, order: 'codex-first' | 'anti-first') => Promise<void>;
   onOpenPlanDetail: (plan: Plan) => void;
-  onStartDebate: (maxTurns: number) => Promise<void>;
-  onPauseDebate: () => Promise<void>;
   onStopDebate: () => Promise<void>;
-  onTriggerAgent: (agent: AgentId) => Promise<void>;
 }
 
 const MENTIONS = [
   { tag: '@Anti', desc: 'Gọi Anti trả lời' },
   { tag: '@Codex', desc: 'Gọi Codex trả lời' },
-  { tag: '@All', desc: 'Hai bên lần lượt trao đổi' },
 ];
 
 export function ChatWindow({
@@ -67,22 +66,15 @@ export function ChatWindow({
   onFinalize,
   onDispatch,
   onOpenPlanDetail,
-  onStartDebate,
-  onPauseDebate,
   onStopDebate,
-  onTriggerAgent,
 }: ChatWindowProps) {
+  const [profile, setProfile] = useState<AgentId | null>(null);
   const [text, setText] = useState('');
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const [showNewPlan, setShowNewPlan] = useState(false);
   const [showMention, setShowMention] = useState(false);
   const [sending, setSending] = useState(false);
-  const [maxTurns, setMaxTurns] = useState(room.maxTurns || 6);
   const bottomRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    setMaxTurns(room.maxTurns || 6);
-  }, [room.id, room.maxTurns]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -122,7 +114,6 @@ export function ChatWindow({
     }
   };
 
-  const isRunning = room.debateStatus === 'running';
   const activeAgent = typing.anti?.isTyping
     ? 'anti'
     : typing.codex?.isTyping
@@ -134,6 +125,7 @@ export function ChatWindow({
 
   return (
     <section className="flex h-full min-w-0 flex-1 flex-col bg-[var(--bg)]">
+      {profile && <AgentProfile agent={profile} onClose={() => setProfile(null)} />}
       {/* Header */}
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 md:h-14 md:flex-nowrap md:px-4 md:py-0">
         <div className="flex min-w-0 items-center gap-2.5">
@@ -149,27 +141,18 @@ export function ChatWindow({
               {room.name}
             </h1>
             <div className="flex items-center gap-3 text-[11.5px] text-[var(--text-muted)]">
-              <span className="inline-flex items-center gap-1">
-                <span
-                  className="h-1.5 w-1.5 rounded-full"
-                  style={{
-                    backgroundColor: activeAgent === 'anti' ? 'var(--approve)' : 'var(--anti)',
-                  }}
-                />
-                Anti
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span
-                  className="h-1.5 w-1.5 rounded-full"
-                  style={{
-                    backgroundColor: activeAgent === 'codex' ? 'var(--approve)' : 'var(--codex)',
-                  }}
-                />
-                Codex
-              </span>
-              <span className="font-mono-num">
-                {room.currentTurn}/{room.maxTurns}
-              </span>
+              <button type="button" title="Chỉnh hồ sơ Anti" onClick={() => setProfile('anti')}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded font-medium hover:text-[var(--accent)]">
+                <AvatarBadge sender="anti" size={18} />
+                <span className={activeAgent === 'anti' ? 'font-semibold text-[var(--approve)]' : ''}>Anti</span>
+                <SlidersHorizontal size={12} />
+              </button>
+              <button type="button" title="Chỉnh hồ sơ Codex" onClick={() => setProfile('codex')}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded font-medium hover:text-[var(--accent)]">
+                <AvatarBadge sender="codex" size={18} />
+                <span className={activeAgent === 'codex' ? 'font-semibold text-[var(--approve)]' : ''}>Codex</span>
+                <SlidersHorizontal size={12} />
+              </button>
               {room.workspacePath && (
                 <span className="hidden items-center gap-1 truncate sm:inline-flex">
                   <Folder size={11} strokeWidth={1.5} />
@@ -180,42 +163,11 @@ export function ChatWindow({
           </div>
         </div>
 
-        {/* Debate controls */}
         <div className="flex items-center gap-1.5">
-          <select
-            value={maxTurns}
-            onChange={(e) => setMaxTurns(Number(e.target.value))}
-            title="Số lượt thảo luận"
-            className="font-mono-num hidden h-8 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 text-[12px] text-[var(--text-primary)] outline-none sm:block"
-          >
-            {[4, 6, 8, 10, 12].map((n) => (
-              <option key={n} value={n}>
-                {n} lượt
-              </option>
-            ))}
-          </select>
-
-          {!isRunning ? (
-            <button
-              type="button"
-              onClick={() => void onStartDebate(maxTurns)}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 text-[12.5px] font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
-            >
-              <Play size={13} strokeWidth={1.75} />
-              Thảo luận
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => void onPauseDebate()}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-[12.5px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-subtle)]"
-            >
-              <Pause size={13} strokeWidth={1.5} />
-              Tạm dừng
-            </button>
-          )}
-
-          {(isRunning || room.debateStatus === 'paused') && (
+          <FolderPicker disabled={Boolean(activeAgent)} onPick={async workspacePath => {
+            await api.updateRoom(room.id, { workspacePath });
+          }} />
+          {activeAgent && (
             <button
               type="button"
               onClick={() => void onStopDebate()}
@@ -225,23 +177,6 @@ export function ChatWindow({
               <Square size={13} strokeWidth={1.5} />
             </button>
           )}
-
-          <button
-            type="button"
-            disabled={Boolean(activeAgent)}
-            onClick={() => void onTriggerAgent('anti')}
-            className="hidden h-8 items-center rounded-lg border border-[var(--border)] px-2.5 text-[12px] font-medium text-[var(--anti)] transition-colors hover:bg-[var(--surface-subtle)] disabled:opacity-45 sm:inline-flex"
-          >
-            Gọi Anti
-          </button>
-          <button
-            type="button"
-            disabled={Boolean(activeAgent)}
-            onClick={() => void onTriggerAgent('codex')}
-            className="hidden h-8 items-center rounded-lg border border-[var(--border)] px-2.5 text-[12px] font-medium text-[var(--codex)] transition-colors hover:bg-[var(--surface-subtle)] disabled:opacity-45 sm:inline-flex"
-          >
-            Gọi Codex
-          </button>
 
           <button
             type="button"
@@ -255,10 +190,11 @@ export function ChatWindow({
       </header>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-3 py-4 md:px-6">
+      <div className="pasture-bg flex-1 overflow-y-auto px-3 py-4 md:px-6">
         <div className="mx-auto flex max-w-4xl flex-col gap-3">
           {messages.map((msg) => (
             <MessageBubble
+              onProfile={setProfile}
               key={msg.id}
               message={msg}
               replyTarget={msg.replyToId ? msgMap.get(msg.replyToId) : undefined}
@@ -339,7 +275,7 @@ export function ChatWindow({
               value={text}
               onChange={(e) => handleInputChange(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Nhắn tin, gõ @ để gọi Anti hoặc Codex"
+              placeholder="Tag @Anti hoặc @Codex để nhận trả lời"
               className="max-h-36 min-h-[40px] flex-1 resize-none rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2.5 text-[14px] leading-snug text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
             />
 

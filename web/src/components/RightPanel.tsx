@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { FolderPicker } from './FolderPicker';
+import { useEffect, useState } from 'react';
 import {
   Check,
   ClipboardList,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react';
 import { api, setSavedPin } from '../lib/api';
 import type { HealthInfo, Plan, Room } from '../types';
+import { PastureEmptyArt } from './FarmIcons';
 
 interface RightPanelProps {
   room: Room;
@@ -70,6 +72,7 @@ export function RightPanel({
 }: RightPanelProps) {
   const [tab, setTab] = useState<'plans' | 'connect'>('plans');
   const [workspacePath, setWorkspacePath] = useState(room.workspacePath);
+  useEffect(() => setWorkspacePath(room.workspacePath), [room.workspacePath]);
   const [antiRole, setAntiRole] = useState(room.antiRole);
   const [codexRole, setCodexRole] = useState(room.codexRole);
   const [savingRoom, setSavingRoom] = useState(false);
@@ -154,13 +157,14 @@ export function RightPanel({
               <div className="flex flex-col gap-2.5">
                 <label className="flex flex-col gap-1 text-[12px] text-[var(--text-secondary)]">
                   Thư mục dự án
-                  <input
+                  <input aria-label="Thư mục dự án"
                     value={workspacePath}
                     onChange={(e) => setWorkspacePath(e.target.value)}
-                    placeholder="C:\du-an\my-app"
+                    placeholder="Chưa chọn thư mục"
                     className="h-8 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 font-mono-num text-[11.5px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
                   />
                 </label>
+                <FolderPicker onPick={setWorkspacePath} disabled={Boolean(room.activeAgent)} />
                 <label className="flex flex-col gap-1 text-[12px] text-[var(--text-secondary)]">
                   Vai trò Anti
                   <input
@@ -201,7 +205,8 @@ export function RightPanel({
               </div>
 
               {plans.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-[var(--border-strong)] p-4 text-center text-[12.5px] text-[var(--text-muted)]">
+                <div className="flex flex-col items-center rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg)] p-4 text-center text-[12.5px] text-[var(--text-muted)]">
+                  <PastureEmptyArt className="mb-2" />
                   Chưa có thẻ kế hoạch nào
                 </div>
               ) : (

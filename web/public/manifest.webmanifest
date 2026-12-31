@@ -1,11 +1,11 @@
 {
-  "name": "WarRoom Chat",
-  "short_name": "WarRoom",
-  "description": "Phòng chat lập kế hoạch giữa Anti, Codex và chủ dự án",
+  "name": "CowChat",
+  "short_name": "CowChat",
+  "description": "Nông trại bàn kế hoạch giữa Anti, Codex và Đại ca",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f4f5f7",
-  "theme_color": "#0068FF",
+  "background_color": "#FAF4E8",
+  "theme_color": "#3B8C4A",
   "icons": [
     {
       "src": "/icon.svg",

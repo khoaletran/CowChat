@@ -218,7 +218,7 @@ if (roomCount.cnt === 0) {
   `).run(
     randomUUID(),
     seedRoomId,
-    'Phòng đã sẵn sàng. Nhắn đề bài và chọn @Anti, @Codex hoặc bấm Thảo luận để hai bên trao đổi và lập thẻ kế hoạch.',
+    'Phòng đã sẵn sàng. Tag @Anti hoặc @Codex để gọi trợ lý. Tin nhắn không có tag sẽ không gọi ai.',
     ts
   );
 }

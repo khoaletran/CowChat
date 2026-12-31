@@ -1,7 +1,7 @@
+import { FolderPicker } from './FolderPicker';
 import { useMemo, useState, type FormEvent } from 'react';
 import {
   Folder,
-  MessageSquare,
   Moon,
   Plus,
   Search,
@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import type { Room } from '../types';
+import { CowLogo } from './FarmIcons';
 
 interface SidebarProps {
   rooms: Room[];
@@ -23,7 +24,6 @@ interface SidebarProps {
     workspacePath: string;
     antiRole: string;
     codexRole: string;
-    maxTurns: number;
   }) => Promise<void>;
   onDeleteRoom: (roomId: string) => Promise<void>;
 }
@@ -70,7 +70,6 @@ export function Sidebar({
   const [codexRole, setCodexRole] = useState(
     'Kiến trúc backend, logic nghiệp vụ, API, dữ liệu và kiểm thử'
   );
-  const [maxTurns, setMaxTurns] = useState(6);
   const [creating, setCreating] = useState(false);
 
   const filtered = useMemo(() => {
@@ -95,7 +94,6 @@ export function Sidebar({
         workspacePath: workspacePath.trim(),
         antiRole: antiRole.trim(),
         codexRole: codexRole.trim(),
-        maxTurns,
       });
       setName('');
       setDescription('');
@@ -109,11 +107,9 @@ export function Sidebar({
   return (
     <aside className="flex h-full w-full flex-col border-r border-[var(--border)] bg-[var(--surface)] md:w-[272px] md:shrink-0">
       <div className="flex h-14 items-center justify-between border-b border-[var(--border)] px-4">
-        <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent)] text-white">
-            <MessageSquare size={15} strokeWidth={1.75} />
-          </div>
-          <span className="text-[15px] font-semibold text-[var(--text-primary)]">WarRoom</span>
+        <div className="flex items-center gap-2.5">
+          <CowLogo size={30} />
+          <span className="text-[16px] font-bold text-[var(--text-primary)]">CowChat</span>
         </div>
         <div className="flex items-center gap-1">
           <button
@@ -172,7 +168,7 @@ export function Sidebar({
                       : 'hover:bg-[var(--surface-subtle)]'
                   }`}
                 >
-                  <div className="relative mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-subtle)] text-[13px] font-semibold text-[var(--text-primary)]">
+                  <div className="relative mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--straw)] text-[13px] font-bold text-[var(--text-primary)]">
                     {room.name.slice(0, 2).toUpperCase()}
                     {isLive && (
                       <span
@@ -275,13 +271,16 @@ export function Sidebar({
 
               <label className="flex flex-col gap-1 text-[13px] text-[var(--text-secondary)]">
                 Thư mục dự án (tùy chọn)
-                <input
+              </label>
+              <div className="flex min-w-0 items-center gap-2">
+                <input aria-label="Thư mục dự án"
                   value={workspacePath}
                   onChange={(e) => setWorkspacePath(e.target.value)}
-                  placeholder="C:\du-an\my-app"
-                  className="h-9 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 font-mono-num text-[12.5px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+                  placeholder="Chưa chọn thư mục"
+                  className="min-w-0 flex-1 h-9 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 font-mono-num text-[12.5px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
                 />
-              </label>
+                <FolderPicker onPick={setWorkspacePath} />
+              </div>
 
               <label className="flex flex-col gap-1 text-[13px] text-[var(--text-secondary)]">
                 Vai trò của Anti
@@ -301,17 +300,6 @@ export function Sidebar({
                 />
               </label>
 
-              <label className="flex flex-col gap-1 text-[13px] text-[var(--text-secondary)]">
-                Số lượt thảo luận tối đa
-                <input
-                  type="number"
-                  min={2}
-                  max={16}
-                  value={maxTurns}
-                  onChange={(e) => setMaxTurns(Number(e.target.value))}
-                  className="h-9 w-24 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 font-mono-num text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
-                />
-              </label>
             </div>
 
             <div className="mt-5 flex justify-end gap-2">

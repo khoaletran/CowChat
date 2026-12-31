@@ -17,10 +17,9 @@ import { buildExecutionPrompt, buildPlanningPrompt, parseAgentBlocks } from './p
 
 interface ActiveRoomRun {
   abortController: AbortController;
-  mode: 'single' | 'debate' | 'execute';
+  pending?: { agent: AgentId; messages: Message[] }[];
   activeAgent: AgentId | null;
   stopRequested: boolean;
-  pauseRequested: boolean;
 }
 
 const activeRuns = new Map<string, ActiveRoomRun>();
@@ -48,18 +47,11 @@ function postSystemMessage(roomId: string, content: string): Message {
   return msg;
 }
 
-function hasBothAgentsApproved(plan: Plan | null): boolean {
-  if (!plan || plan.finalDecidedBy !== null) return false;
-  const anti = plan.votes.find((v) => v.voter === 'anti');
-  const codex = plan.votes.find((v) => v.voter === 'codex');
-  return anti?.decision === 'approve' && codex?.decision === 'approve';
-}
-
 async function runSingleTurn(
   roomId: string,
   agent: AgentId,
   run: ActiveRoomRun,
-  turnInfo?: string
+  messages: Message[]
 ): Promise<{ message: Message; createdPlan: Plan | null }> {
   const room = getRoom(roomId);
   if (!room) throw new Error('Không tìm thấy phòng');
@@ -83,9 +75,8 @@ async function runSingleTurn(
   broadcast({ type: 'message:new', roomId, message: placeholder });
 
   try {
-    const messages = listMessages(roomId, 20).filter((m) => m.id !== placeholder.id);
     const plans = listPlans(roomId);
-    const prompt = buildPlanningPrompt({ agent, room, messages, plans, turnInfo });
+    const prompt = buildPlanningPrompt({ agent, room, messages, plans });
 
     const onDelta = (partial: string) => {
       const display = partial.replace(/```plan-(proposal|vote)[\s\S]*$/i, '').trim();
@@ -180,114 +171,6 @@ async function runSingleTurn(
   }
 }
 
-export function triggerSingleAgent(roomId: string, agent: AgentId): boolean {
-  if (activeRuns.has(roomId)) return false;
-  const room = getRoom(roomId);
-  if (!room) return false;
-
-  const run: ActiveRoomRun = {
-    abortController: new AbortController(),
-    mode: 'single',
-    activeAgent: agent,
-    stopRequested: false,
-    pauseRequested: false,
-  };
-  activeRuns.set(roomId, run);
-
-  void runSingleTurn(roomId, agent, run)
-    .catch(() => {
-      // Error already persisted as message in chat.
-    })
-    .finally(() => {
-      activeRuns.delete(roomId);
-      emitDebateState(roomId);
-    });
-
-  return true;
-}
-
-export function startDebate(
-  roomId: string,
-  options?: { maxTurns?: number; starter?: AgentId }
-): boolean {
-  const existing = activeRuns.get(roomId);
-  if (existing) return false;
-
-  const room = getRoom(roomId);
-  if (!room) return false;
-
-  const maxTurns = options?.maxTurns
-    ? Math.min(Math.max(Number(options.maxTurns), 2), 16)
-    : room.maxTurns;
-  const startTurn = room.debateStatus === 'paused' ? room.currentTurn : 0;
-
-  updateRoom(roomId, { debateStatus: 'running', maxTurns, currentTurn: startTurn });
-  const run: ActiveRoomRun = {
-    abortController: new AbortController(),
-    mode: 'debate',
-    activeAgent: null,
-    stopRequested: false,
-    pauseRequested: false,
-  };
-  activeRuns.set(roomId, run);
-  emitDebateState(roomId);
-
-  const starter: AgentId = options?.starter ?? 'anti';
-
-  void (async () => {
-    let turn = startTurn;
-    let currentAgent: AgentId =
-      turn % 2 === 0 ? starter : starter === 'anti' ? 'codex' : 'anti';
-
-    try {
-      while (turn < maxTurns && !run.stopRequested && !run.pauseRequested) {
-        turn += 1;
-        updateRoom(roomId, { currentTurn: turn });
-        emitDebateState(roomId);
-
-        await runSingleTurn(roomId, currentAgent, run, `${turn}/${maxTurns}`);
-
-        const latestPlan = listPlans(roomId)[0] ?? null;
-        if (hasBothAgentsApproved(latestPlan)) {
-          postSystemMessage(
-            roomId,
-            `Anti và Codex đều đã đồng ý kế hoạch v${latestPlan!.version}. Chờ Đại ca xem xét và chốt cuối.`
-          );
-          break;
-        }
-
-        currentAgent = currentAgent === 'anti' ? 'codex' : 'anti';
-      }
-
-      if (run.pauseRequested) {
-        updateRoom(roomId, { debateStatus: 'paused' });
-      } else {
-        updateRoom(roomId, { debateStatus: 'idle' });
-        if (!run.stopRequested && turn >= maxTurns) {
-          postSystemMessage(roomId, `Đã hoàn thành ${maxTurns} lượt thảo luận.`);
-        }
-      }
-    } catch {
-      updateRoom(roomId, { debateStatus: run.pauseRequested ? 'paused' : 'idle' });
-    } finally {
-      activeRuns.delete(roomId);
-      emitDebateState(roomId);
-    }
-  })();
-
-  return true;
-}
-
-export function pauseDebate(roomId: string): void {
-  const run = activeRuns.get(roomId);
-  if (run) {
-    run.pauseRequested = true;
-    run.abortController.abort();
-  }
-  updateRoom(roomId, { debateStatus: 'paused' });
-  emitDebateState(roomId);
-}
-
 export function stopDebate(roomId: string): void {
   const run = activeRuns.get(roomId);
   if (run) {
@@ -298,27 +181,39 @@ export function stopDebate(roomId: string): void {
   emitDebateState(roomId);
 }
 
+export function taggedAgents(content: string): AgentId[] {
+  const tags = content.toLowerCase().matchAll(/(?:^|[\s,;:(])@(anti|codex)(?![\p{L}\p{N}_-])/gu);
+  return [...new Set(Array.from(tags, tag => tag[1] as AgentId))];
+}
+
 export function handleBossMentions(roomId: string, content: string): void {
-  const lower = content.toLowerCase();
-  const hasAnti = /@anti\b/.test(lower);
-  const hasCodex = /@codex\b/.test(lower);
-  const hasAll = /@all\b/.test(lower);
-
-  if (!hasAnti && !hasCodex && !hasAll) return;
-
-  // If debate or another turn is active, pause it so boss message steers cleanly.
-  if (activeRuns.has(roomId)) {
-    pauseDebate(roomId);
+  const agents = taggedAgents(content);
+  if (!agents.length) return;
+  const messages = listMessages(roomId, 20).filter(m => m.status !== 'streaming');
+  const turns = agents.map(agent => ({ agent, messages }));
+  const current = activeRuns.get(roomId);
+  if (current) {
+    if (current.pending && !current.stopRequested) current.pending.push(...turns);
+    else postSystemMessage(roomId, 'Phòng đang bận. Hãy tag lại khi hoàn tất.');
     return;
   }
-
-  if (hasAll || (hasAnti && hasCodex)) {
-    startDebate(roomId, { maxTurns: 2, starter: 'anti' });
-  } else if (hasAnti) {
-    triggerSingleAgent(roomId, 'anti');
-  } else if (hasCodex) {
-    triggerSingleAgent(roomId, 'codex');
-  }
+  const run: ActiveRoomRun = {
+    abortController: new AbortController(), activeAgent: null, stopRequested: false, pending: turns,
+  };
+  activeRuns.set(roomId, run);
+  void (async () => {
+    try {
+      while (turns.length && !run.stopRequested) {
+        const turn = turns.shift()!;
+        await runSingleTurn(roomId, turn.agent, run, turn.messages).catch(() => {
+          // The failed turn already has an error message.
+        });
+      }
+    } finally {
+      activeRuns.delete(roomId);
+      emitDebateState(roomId);
+    }
+  })();
 }
 
 export function dispatchPlanExecution(
@@ -342,10 +237,8 @@ export function dispatchPlanExecution(
 
   const run: ActiveRoomRun = {
     abortController: new AbortController(),
-    mode: 'execute',
     activeAgent: null,
     stopRequested: false,
-    pauseRequested: false,
   };
   activeRuns.set(roomId, run);
 
@@ -359,7 +252,7 @@ export function dispatchPlanExecution(
     let partnerSummary = '';
     try {
       for (const agent of sequence) {
-        if (run.stopRequested || run.pauseRequested) break;
+        if (run.stopRequested) break;
         run.activeAgent = agent;
         emitDebateState(roomId);
         broadcast({
@@ -417,7 +310,7 @@ export function dispatchPlanExecution(
           emitDebateState(roomId);
         }
       }
-      if (!run.stopRequested && !run.pauseRequested) {
+      if (!run.stopRequested) {
         postSystemMessage(roomId, `Đã kết thúc lượt giao việc cho kế hoạch v${plan.version}.`);
       }
     } finally {

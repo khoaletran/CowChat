@@ -10,6 +10,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import type { Plan, VoteDecision } from '../types';
+import { AvatarBadge } from './FarmIcons';
 
 interface PlanCardProps {
   plan: Plan;
@@ -86,11 +87,11 @@ export function PlanCard({
   };
 
   return (
-    <div className="mt-2 w-full max-w-xl rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-4">
+    <div className="mt-2 w-full max-w-xl rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono-num inline-flex items-center gap-1 rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-primary)]">
+            <span className="font-mono-num inline-flex items-center gap-1 rounded-lg bg-[var(--straw)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-primary)]">
               <ClipboardList size={12} strokeWidth={1.5} />
               v{plan.version}
             </span>
@@ -168,10 +169,11 @@ export function PlanCard({
               style={{ backgroundColor: bg }}
             >
               <div className="flex items-center justify-between gap-1">
-                <span className="text-[12px] font-medium text-[var(--text-primary)]">
+                <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--text-primary)]">
+                  <AvatarBadge sender={voter.id} size={20} />
                   {voter.label}
                 </span>
-                <span className="text-[11px] font-medium" style={{ color }}>
+                <span className="text-[11px] font-semibold" style={{ color }}>
                   {vote ? VOTE_LABELS[vote.decision] : 'Chưa bỏ'}
                 </span>
               </div>

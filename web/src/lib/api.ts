@@ -46,7 +46,20 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return data as T;
 }
 
+export interface Profile { model: string; effort: string; mode: string }
+export interface ProfileOptions {
+  profile: Profile;
+  defaults: Profile;
+  models: { id: string; name: string; efforts: string[] }[];
+  modes: string[];
+  warning: string;
+}
+
 export const api = {
+  profile: (agent: AgentId) => request<ProfileOptions>('/profiles/' + agent),
+  saveProfile: (agent: AgentId, profile: Profile) =>
+    request<{ ok: boolean }>('/profiles/' + agent, { method: 'PUT', body: JSON.stringify(profile) }),
+  chooseFolder: () => request<{ path: string }>('/choose-folder', { method: 'POST', body: '{}' }),
   health: () => request<HealthInfo>('/health'),
   authStatus: () => request<{ pinEnabled: boolean }>('/auth/status'),
   verifyPin: (pin: string) =>
@@ -114,17 +127,9 @@ export const api = {
       body: JSON.stringify({ order }),
     }),
 
-  startDebate: (roomId: string, maxTurns?: number, starter: AgentId = 'anti') =>
-    request<{ ok: boolean }>(`/rooms/${roomId}/debate/start`, {
-      method: 'POST',
-      body: JSON.stringify({ maxTurns, starter }),
-    }),
-  pauseDebate: (roomId: string) =>
-    request<{ ok: boolean }>(`/rooms/${roomId}/debate/pause`, { method: 'POST' }),
   stopDebate: (roomId: string) =>
     request<{ ok: boolean }>(`/rooms/${roomId}/debate/stop`, { method: 'POST' }),
-  triggerAgent: (roomId: string, agent: AgentId) =>
-    request<{ ok: boolean }>(`/rooms/${roomId}/debate/trigger/${agent}`, { method: 'POST' }),
+
 };
 
 export function createWsUrl(): string {

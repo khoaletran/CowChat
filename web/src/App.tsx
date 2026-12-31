@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChatWindow } from './components/ChatWindow';
+import { PastureEmptyArt } from './components/FarmIcons';
 import { PinGate } from './components/PinGate';
 import { PlanDetailModal } from './components/PlanDetailModal';
 import { RightPanel } from './components/RightPanel';
@@ -251,8 +252,8 @@ export default function App() {
 
   if (!ready) {
     return (
-      <div className="flex h-full items-center justify-center bg-[var(--bg)] text-[14px] text-[var(--text-secondary)]">
-        Đang tải WarRoom Chat
+      <div className="flex h-full items-center justify-center bg-[var(--bg)] text-[14px] font-medium text-[var(--text-secondary)]">
+        Đang mở CowChat
       </div>
     );
   }
@@ -280,7 +281,6 @@ export default function App() {
     workspacePath: string;
     antiRole: string;
     codexRole: string;
-    maxTurns: number;
   }) => {
     try {
       const { room } = await api.createRoom(payload);
@@ -382,20 +382,6 @@ export default function App() {
               }
             }}
             onOpenPlanDetail={(plan) => setDetailPlan(plan)}
-            onStartDebate={async (maxTurns) => {
-              try {
-                await api.startDebate(activeRoom.id, maxTurns, 'anti');
-              } catch (err) {
-                showError(err);
-              }
-            }}
-            onPauseDebate={async () => {
-              try {
-                await api.pauseDebate(activeRoom.id);
-              } catch (err) {
-                showError(err);
-              }
-            }}
             onStopDebate={async () => {
               try {
                 await api.stopDebate(activeRoom.id);
@@ -403,16 +389,10 @@ export default function App() {
                 showError(err);
               }
             }}
-            onTriggerAgent={async (agent) => {
-              try {
-                await api.triggerAgent(activeRoom.id, agent);
-              } catch (err) {
-                showError(err);
-              }
-            }}
           />
         ) : (
-          <div className="flex flex-1 items-center justify-center text-[14px] text-[var(--text-muted)]">
+          <div className="pasture-bg flex flex-1 flex-col items-center justify-center gap-3 text-[14px] text-[var(--text-muted)]">
+            <PastureEmptyArt />
             Chọn hoặc tạo một phòng để bắt đầu
           </div>
         )}

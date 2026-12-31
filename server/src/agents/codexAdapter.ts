@@ -1,9 +1,14 @@
 import { spawn } from 'node:child_process';
 import type { AgentRunOptions, AgentRunResult } from './agyAdapter.js';
 
+import { getProfile } from './profiles.js';
+
 export async function runCodex(options: AgentRunOptions): Promise<AgentRunResult> {
-  const sandboxMode = options.mode === 'execute' ? 'workspace-write' : 'read-only';
-  const args = ['exec', '--json', '--sandbox', sandboxMode, '--skip-git-repo-check'];
+  const { model, effort, mode } = getProfile('codex');
+  const sandboxMode = options.mode === 'execute' ? mode : 'read-only';
+  const args = ['exec', '--model', model, '--json', '--sandbox', sandboxMode, '--skip-git-repo-check'];
+
+  if (effort) args.push('-c', 'model_reasoning_effort="' + effort + '"');
 
   if (options.workspacePath?.trim()) {
     args.push('-C', options.workspacePath.trim());
@@ -76,16 +81,15 @@ export async function runCodex(options: AgentRunOptions): Promise<AgentRunResult
         }
 
         if (evtType === 'error' || evtType === 'turn.failed') {
-          if (typeof obj.message === 'string') {
+          const message = typeof obj.message === 'string' ? obj.message : (obj.error as { message?: string } | undefined)?.message;
+          if (typeof message === 'string') {
             try {
-              const nested = JSON.parse(obj.message) as { error?: { message?: string } };
-              lastErrorMessage = nested.error?.message || obj.message;
+              const nested = JSON.parse(message) as { error?: { message?: string } };
+              lastErrorMessage = nested.error?.message || message;
             } catch {
-              lastErrorMessage = obj.message;
+              lastErrorMessage = message;
             }
-          } else if (obj.error && typeof obj.error === 'object') {
-            const errObj = obj.error as { message?: string };
-            if (typeof errObj.message === 'string') lastErrorMessage = errObj.message;
+
           }
           return;
         }

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Lock } from 'lucide-react';
+import { CowLogo } from './FarmIcons';
 import { api, setSavedPin } from '../lib/api';
 
 interface PinGateProps {
@@ -33,12 +33,10 @@ export function PinGate({ onUnlocked }: PinGateProps) {
         className="w-full max-w-sm rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6"
       >
         <div className="mb-4 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--surface-subtle)] text-[var(--text-secondary)]">
-            <Lock size={18} strokeWidth={1.5} />
-          </div>
+          <CowLogo size={40} />
           <div>
-            <h1 className="text-[16px] font-semibold text-[var(--text-primary)]">WarRoom Chat</h1>
-            <p className="text-[13px] text-[var(--text-secondary)]">Nhập mã PIN để mở phòng</p>
+            <h1 className="text-[17px] font-bold text-[var(--text-primary)]">CowChat</h1>
+            <p className="text-[13px] text-[var(--text-secondary)]">Nhập mã PIN để vào nông trại</p>
           </div>
         </div>
 

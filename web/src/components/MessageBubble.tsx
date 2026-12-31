@@ -2,9 +2,11 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Check, CornerUpLeft, Eye, Flame, ThumbsUp } from 'lucide-react';
 import type { Message, Plan, ReactionKind, VoteDecision } from '../types';
+import { AvatarBadge } from './FarmIcons';
 import { PlanCard } from './PlanCard';
 
 interface MessageBubbleProps {
+  onProfile: (agent: 'anti' | 'codex') => void;
   message: Message;
   replyTarget?: Message;
   linkedPlan?: Plan;
@@ -38,6 +40,7 @@ function senderLabel(sender: Message['sender']): string {
 }
 
 export function MessageBubble({
+  onProfile,
   message,
   replyTarget,
   linkedPlan,
@@ -52,8 +55,10 @@ export function MessageBubble({
   if (message.sender === 'system') {
     return (
       <div className="my-3 flex flex-col items-center">
-        <div className="max-w-lg rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-1.5 text-center text-[12px] text-[var(--text-secondary)]">
-          {message.content}
+        <div className="max-w-lg rounded-xl border border-[var(--border)] bg-[var(--straw)] px-3.5 py-1.5 text-center text-[12px] font-medium text-[var(--text-secondary)]">
+          {message.content === 'Phòng đã sẵn sàng. Nhắn đề bài và chọn @Anti, @Codex hoặc bấm Thảo luận để hai bên trao đổi và lập thẻ kế hoạch.'
+            ? 'Phòng đã sẵn sàng. Tag @Anti hoặc @Codex để gọi trợ lý. Tin nhắn không có tag sẽ không gọi ai.'
+            : message.content}
         </div>
       </div>
     );
@@ -71,12 +76,12 @@ export function MessageBubble({
   return (
     <div className={`group flex gap-2.5 ${isBoss ? 'justify-end' : 'justify-start'}`}>
       {!isBoss && (
-        <div
-          className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[12px] font-semibold text-white"
-          style={{ backgroundColor: isAnti ? 'var(--anti)' : 'var(--codex)' }}
+        <button type="button" title={isAnti ? 'Chỉnh hồ sơ Anti' : 'Chỉnh hồ sơ Codex'}
+          onClick={() => onProfile(isAnti ? 'anti' : 'codex')}
+          className="mt-1 shrink-0 transition-transform active:scale-95"
         >
-          {isAnti ? 'A' : 'C'}
-        </div>
+          <AvatarBadge sender={isAnti ? 'anti' : 'codex'} size={36} />
+        </button>
       )}
 
       <div className={`flex min-w-0 max-w-[82%] flex-col md:max-w-[74%] ${isBoss ? 'items-end' : 'items-start'}`}>

@@ -1,7 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="14" fill="#0068FF"/>
-  <rect x="14" y="16" width="24" height="16" rx="6" fill="#FFFFFF"/>
-  <path d="M18 32L14 38V30H22L18 32Z" fill="#FFFFFF"/>
-  <rect x="26" y="28" width="24" height="16" rx="6" fill="#D9E8FF"/>
-  <path d="M46 44L50 50V42H42L46 44Z" fill="#D9E8FF"/>
+  <rect width="64" height="64" rx="16" fill="#3B8C4A"/>
+  <!-- Ears -->
+  <ellipse cx="14" cy="24" rx="7" ry="4.5" transform="rotate(-22 14 24)" fill="#FFFDF8"/>
+  <ellipse cx="50" cy="24" rx="7" ry="4.5" transform="rotate(22 50 24)" fill="#FFFDF8"/>
+  <ellipse cx="14" cy="24" rx="3.8" ry="2.2" transform="rotate(-22 14 24)" fill="#F5B7B1"/>
+  <ellipse cx="50" cy="24" rx="3.8" ry="2.2" transform="rotate(22 50 24)" fill="#F5B7B1"/>
+  <!-- Little horns -->
+  <path d="M22 15C20 10 23 8 25 13" fill="#F4D35E"/>
+  <path d="M42 15C44 10 41 8 39 13" fill="#F4D35E"/>
+  <!-- Head -->
+  <rect x="15" y="14" width="34" height="36" rx="16" fill="#FFFDF8"/>
+  <!-- Cute brown spot -->
+  <path d="M18 22C18 17 24 14 30 14C29 21 25 27 18 27Z" fill="#5C4033"/>
+  <circle cx="43" cy="25" r="4" fill="#5C4033"/>
+  <!-- Eyes -->
+  <circle cx="24" cy="30" r="2.6" fill="#2D241B"/>
+  <circle cx="40" cy="30" r="2.6" fill="#2D241B"/>
+  <circle cx="24.9" cy="29.1" r="0.9" fill="#FFFFFF"/>
+  <circle cx="40.9" cy="29.1" r="0.9" fill="#FFFFFF"/>
+  <!-- Snout -->
+  <rect x="18" y="36" width="28" height="15" rx="7.5" fill="#F5B7B1"/>
+  <ellipse cx="26.5" cy="43.5" rx="2" ry="2.6" fill="#C97E78"/>
+  <ellipse cx="37.5" cy="43.5" rx="2" ry="2.6" fill="#C97E78"/>
 </svg>

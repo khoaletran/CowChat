@@ -1,5 +1,7 @@
 import { spawn } from 'node:child_process';
 
+import { getProfile } from './profiles.js';
+
 export interface AgentRunOptions {
   prompt: string;
   workspacePath?: string;
@@ -60,11 +62,13 @@ function extractSessionId(obj: Record<string, unknown>): string | null {
 }
 
 export async function runAgy(options: AgentRunOptions): Promise<AgentRunResult> {
+  const { model, effort, mode } = getProfile('anti');
   const args = [
     '--output-format',
     'stream-json',
     '--mode',
-    options.mode === 'execute' ? 'accept-edits' : 'plan',
+    options.mode === 'execute' ? mode : 'plan',
+    ...(model ? ['--model', effort ? model + '-' + effort : model] : []),
   ];
 
   if (options.workspacePath?.trim()) {
@@ -78,6 +82,7 @@ export async function runAgy(options: AgentRunOptions): Promise<AgentRunResult> 
 
   return new Promise((resolve, reject) => {
     const child = spawn('agy', args, {
+      cwd: options.workspacePath?.trim() || undefined,
       windowsHide: true,
       stdio: ['ignore', 'pipe', 'pipe'],
       env: process.env,
@@ -87,6 +92,7 @@ export async function runAgy(options: AgentRunOptions): Promise<AgentRunResult> 
     let stderrText = '';
     let accumulated = '';
     let finalResultText = '';
+    let resultError = '';
     let sessionId: string | null = options.sessionId ?? null;
     let rawFallback = '';
     let aborted = false;
@@ -117,6 +123,27 @@ export async function runAgy(options: AgentRunOptions): Promise<AgentRunResult> 
           options.onStatus?.('Anti đang đọc ngữ cảnh');
         }
 
+        if (evtType === 'step_update') {
+          const step = obj.step_update as { step_type?: string; text_delta?: string } | undefined;
+          if (step?.step_type === 'agent_response' && typeof step.text_delta === 'string') {
+            accumulated += step.text_delta;
+            options.onDelta?.(accumulated);
+          }
+          return;
+        }
+
+        if (evtType === 'result' && obj.result && typeof obj.result === 'object') {
+          const result = obj.result as Record<string, unknown>;
+          sessionId = extractSessionId(result) ?? sessionId;
+          if (result.status && result.status !== 'SUCCESS') {
+            resultError = String(result.error_message || result.error || result.status);
+            return;
+          }
+          finalResultText = extractAgyText(result)?.trim() || '';
+          if (finalResultText) options.onDelta?.(finalResultText);
+          return;
+        }
+
         const extracted = extractAgyText(obj);
         if (extracted) {
           if (evtType === 'result' || evtType === 'final' || typeof obj.result === 'string' || typeof obj.response === 'string') {
@@ -141,8 +168,8 @@ export async function runAgy(options: AgentRunOptions): Promise<AgentRunResult> 
       }
     };
 
-    child.stdout.on('data', (chunk: Buffer) => {
-      stdoutBuffer += chunk.toString('utf8');
+    child.stdout.setEncoding('utf8').on('data', (chunk: string) => {
+      stdoutBuffer += chunk;
       const lines = stdoutBuffer.split(/\r?\n/);
       stdoutBuffer = lines.pop() ?? '';
       for (const line of lines) handleLine(line);
@@ -166,14 +193,22 @@ export async function runAgy(options: AgentRunOptions): Promise<AgentRunResult> 
         return;
       }
 
+      if (resultError) {
+        reject(new Error('Anti báo lỗi: ' + resultError));
+        return;
+      }
       const text = (finalResultText || accumulated || rawFallback).trim();
       if (code !== 0 && !text) {
         reject(new Error(`agy trả về mã lỗi ${code}: ${stderrText.trim() || 'Không có output'}`));
         return;
       }
 
+      if (!text) {
+        reject(new Error(stderrText.trim() || 'Anti không trả về nội dung. Hãy thử lại.'));
+        return;
+      }
       resolve({
-        text: text || '(Anti không trả lời nội dung nào)',
+        text,
         sessionId,
       });
     });

@@ -1,49 +1,59 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #f4f5f7;
-  --surface: #ffffff;
-  --surface-subtle: #eceef2;
-  --surface-hover: #e5e8ee;
-  --border: rgba(15, 23, 42, 0.09);
-  --border-strong: rgba(15, 23, 42, 0.16);
-  --text-primary: #111318;
-  --text-secondary: #4b5563;
-  --text-muted: #6b7280;
-  --accent: #0068ff;
-  --accent-hover: #0057d6;
-  --accent-soft: rgba(0, 104, 255, 0.09);
-  --anti: #4f46e5;
-  --codex: #0f766e;
-  --approve: #15803d;
-  --approve-soft: rgba(21, 128, 61, 0.1);
-  --changes: #b45309;
-  --changes-soft: rgba(180, 83, 9, 0.1);
-  --reject: #b91c1c;
-  --reject-soft: rgba(185, 28, 28, 0.1);
+  --bg: #FAF4E8;
+  --surface: #FFFDF8;
+  --surface-subtle: #F3EAD8;
+  --surface-hover: #EAE0CB;
+  --border: rgba(92, 64, 51, 0.13);
+  --border-strong: rgba(92, 64, 51, 0.22);
+  --text-primary: #2D241B;
+  --text-secondary: #685745;
+  --text-muted: #8C7A66;
+  --accent: #3B8C4A;
+  --accent-hover: #2F753C;
+  --accent-soft: rgba(59, 140, 74, 0.12);
+  --anti: #6D4AFF;
+  --anti-bg: #EDE9FE;
+  --codex: #1F8A70;
+  --codex-bg: #DCFCE7;
+  --boss-bg: #FEF3C7;
+  --straw: #F4E6C3;
+  --approve: #2E7D32;
+  --approve-soft: rgba(46, 125, 50, 0.12);
+  --changes: #B45309;
+  --changes-soft: rgba(180, 83, 9, 0.12);
+  --reject: #B91C1C;
+  --reject-soft: rgba(185, 28, 28, 0.11);
+  --dot-color: rgba(92, 64, 51, 0.055);
 }
 
 .dark {
-  --bg: #111214;
-  --surface: #181a1e;
-  --surface-subtle: #202328;
-  --surface-hover: #282c33;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --text-primary: #f1f3f5;
-  --text-secondary: #adb5bd;
-  --text-muted: #7c8490;
-  --accent: #0068ff;
-  --accent-hover: #1b78ff;
-  --accent-soft: rgba(0, 104, 255, 0.18);
-  --anti: #818cf8;
-  --codex: #2dd4bf;
-  --approve: #4ade80;
-  --approve-soft: rgba(74, 222, 128, 0.14);
-  --changes: #fbbf24;
+  --bg: #1B1814;
+  --surface: #24201B;
+  --surface-subtle: #2E2922;
+  --surface-hover: #383229;
+  --border: rgba(245, 232, 208, 0.1);
+  --border-strong: rgba(245, 232, 208, 0.18);
+  --text-primary: #F5EFE4;
+  --text-secondary: #C4B7A4;
+  --text-muted: #938675;
+  --accent: #4EA85E;
+  --accent-hover: #5EBE6F;
+  --accent-soft: rgba(78, 168, 94, 0.18);
+  --anti: #A78BFA;
+  --anti-bg: #2F2948;
+  --codex: #5EEAD4;
+  --codex-bg: #1E352B;
+  --boss-bg: #3D331E;
+  --straw: #362E22;
+  --approve: #6FCF7C;
+  --approve-soft: rgba(111, 207, 124, 0.16);
+  --changes: #FBBF24;
   --changes-soft: rgba(251, 191, 36, 0.14);
-  --reject: #f87171;
+  --reject: #F87171;
   --reject-soft: rgba(248, 113, 113, 0.14);
+  --dot-color: rgba(245, 232, 208, 0.045);
 }
 
 * {
@@ -58,8 +68,14 @@ body,
   padding: 0;
   background-color: var(--bg);
   color: var(--text-primary);
-  font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  font-family: "Nunito", "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+.pasture-bg {
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dot-color) 1.25px, transparent 1.25px);
+  background-size: 20px 20px;
 }
 
 .font-mono-num {
@@ -100,7 +116,7 @@ body,
 .md-content h1,
 .md-content h2,
 .md-content h3 {
-  font-weight: 600;
+  font-weight: 700;
   margin: 12px 0 6px 0;
   line-height: 1.35;
 }
@@ -118,16 +134,16 @@ body,
   font-size: 12.5px;
   background: var(--surface-subtle);
   padding: 1px 5px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 .md-content pre {
   margin: 8px 0;
   padding: 12px;
-  border-radius: 8px;
-  background: #14161a;
-  color: #e5e7eb;
+  border-radius: 10px;
+  background: #221D18;
+  color: #F5EFE4;
   overflow-x: auto;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(245, 232, 208, 0.12);
 }
 .md-content pre code {
   background: transparent;
@@ -148,13 +164,13 @@ body,
 }
 .md-content th {
   background: var(--surface-subtle);
-  font-weight: 500;
+  font-weight: 600;
 }
 .md-content-inverse code {
-  background: rgba(255, 255, 255, 0.18);
-  color: #ffffff;
+  background: rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
 }
 .md-content-inverse a {
-  color: #ffffff;
+  color: #FFFFFF;
   text-decoration: underline;
 }

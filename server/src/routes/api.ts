@@ -26,13 +26,12 @@ import {
   dispatchPlanExecution,
   getActiveAgent,
   handleBossMentions,
-  pauseDebate,
-  startDebate,
   stopDebate,
-  triggerSingleAgent,
 } from '../agents/orchestrator.js';
 import type { AgentId, ReactionKind, SenderId, VoteDecision } from '../types.js';
 import { broadcast } from '../ws.js';
+
+import { profileOptions, saveProfile } from '../agents/profiles.js';
 
 const execFileAsync = promisify(execFile);
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -142,6 +141,52 @@ export function createApiRouter(port: number): express.Router {
   });
 
   // Rooms
+  let choosingFolder = false;
+  router.post('/choose-folder', async (req, res) => {
+    const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress || '');
+    const origin = req.get('origin');
+    if (!local || !origin || !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) || !req.is('application/json')) {
+      return res.status(403).json({ error: 'Hãy mở CowChat trên máy chạy ứng dụng để chọn thư mục.' });
+    }
+    if (choosingFolder) return res.status(409).json({ error: 'Hộp thoại chọn thư mục đang mở.' });
+    choosingFolder = true;
+    try {
+      const script = `
+        Add-Type -AssemblyName System.Windows.Forms
+        [Console]::OutputEncoding = [Text.Encoding]::UTF8
+        $picker = New-Object System.Windows.Forms.FolderBrowserDialog
+        $owner = New-Object System.Windows.Forms.Form
+        $owner.TopMost = $true
+        try {
+          if ($picker.ShowDialog($owner) -eq 'OK') { [Console]::Write($picker.SelectedPath) }
+        } finally { $picker.Dispose(); $owner.Dispose() }
+      `;
+      const { stdout } = await execFileAsync('powershell.exe', ['-NoProfile', '-STA', '-Command', script], {
+        windowsHide: true, timeout: 180000,
+      });
+      res.json({ path: stdout.trim() });
+    } catch {
+      res.status(500).json({ error: 'Không mở được hộp thoại Windows. Hãy thử lại hoặc nhập đường dẫn.' });
+    } finally {
+      choosingFolder = false;
+    }
+  });
+
+  router.get('/profiles/:agent', async (req, res) => {
+    const { agent } = req.params;
+    if (agent !== 'anti' && agent !== 'codex') return res.sendStatus(404);
+    res.json(await profileOptions(agent));
+  });
+
+  router.put('/profiles/:agent', async (req, res) => {
+    const { agent } = req.params;
+    if (agent !== 'anti' && agent !== 'codex') return res.sendStatus(404);
+    if (!await saveProfile(agent, req.body)) {
+      return res.status(400).json({ error: 'Hãy chọn lại model, mức suy luận và chế độ hợp lệ.' });
+    }
+    res.json({ ok: true });
+  });
+
   router.get('/rooms', (_req: Request, res: Response) => {
     const rooms = listRooms().map((r) => ({ ...r, activeAgent: getActiveAgent(r.id) }));
     res.json({ rooms });
@@ -166,7 +211,11 @@ export function createApiRouter(port: number): express.Router {
   });
 
   router.patch('/rooms/:id', (req: Request, res: Response) => {
-    const room = updateRoom(String(req.params.id), {
+    const roomId = String(req.params.id);
+    const changed = typeof req.body?.workspacePath === 'string' && req.body.workspacePath.trim() !== getRoom(roomId)?.workspacePath;
+    if (changed && getActiveAgent(roomId)) return res.status(409).json({ error: 'Chờ trợ lý hoàn tất trước khi đổi thư mục.' });
+    const room = updateRoom(roomId, {
+      ...(changed ? { antiSessionId: null, codexThreadId: null } : {}),
       name: req.body?.name,
       description: req.body?.description,
       workspacePath: req.body?.workspacePath,
@@ -386,43 +435,8 @@ export function createApiRouter(port: number): express.Router {
     res.json({ ok: true });
   });
 
-  // Debate controls
-  router.post('/rooms/:id/debate/start', (req: Request, res: Response) => {
-    const roomId = String(req.params.id);
-    const starter: AgentId = req.body?.starter === 'codex' ? 'codex' : 'anti';
-    const started = startDebate(roomId, {
-      maxTurns: req.body?.maxTurns,
-      starter,
-    });
-    if (!started) {
-      res.status(409).json({ error: 'Phòng đang chạy hoặc không tồn tại' });
-      return;
-    }
-    res.json({ ok: true });
-  });
-
-  router.post('/rooms/:id/debate/pause', (req: Request, res: Response) => {
-    pauseDebate(String(req.params.id));
-    res.json({ ok: true });
-  });
-
   router.post('/rooms/:id/debate/stop', (req: Request, res: Response) => {
     stopDebate(String(req.params.id));
-    res.json({ ok: true });
-  });
-
-  router.post('/rooms/:id/debate/trigger/:agent', (req: Request, res: Response) => {
-    const roomId = String(req.params.id);
-    const agent = String(req.params.agent) as AgentId;
-    if (agent !== 'anti' && agent !== 'codex') {
-      res.status(400).json({ error: 'Agent phải là anti hoặc codex' });
-      return;
-    }
-    const started = triggerSingleAgent(roomId, agent);
-    if (!started) {
-      res.status(409).json({ error: 'Phòng đang có lượt chạy' });
-      return;
-    }
     res.json({ ok: true });
   });
 
