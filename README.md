@@ -55,3 +55,52 @@ Các tool được cung cấp:
 - `chat_propose_plan`
 - `chat_vote_plan`
 - `chat_get_plan`
+
+## Truy cập từ điện thoại qua Cloudflare Workers
+
+Dùng Node 24, pnpm và Windows có Task Scheduler cùng Windows Script Host. PC cần đăng nhập, có mạng và không ngủ. Worker phục vụ giao diện khi PC tắt, nhưng dữ liệu và AI cần bridge online. Thời gian đánh thức Durable Object, bộ nhớ và hạn mức miễn phí phụ thuộc tải thực tế. Không có cam kết độ trễ bằng 0 hoặc RAM cố định.
+
+### Chuẩn bị
+
+Chạy tại thư mục gốc trong PowerShell 7. Đặt PIN mạnh trong CowChat trước khi triển khai. Mọi người có PIN đều có thể gọi AI và giao việc trên PC. Tránh chia sẻ URL chứa PIN. Nếu bỏ APP_PIN trên Worker, kết nối realtime từ Internet sẽ không được bảo vệ.
+
+```powershell
+pnpm install
+pnpm build
+pnpm --filter bridge test:relay
+Copy-Item bridge/.env.example bridge/.env -NoClobber
+```
+
+Trong `bridge/.env`, điền RELAY_URL dạng `wss://warroom-chat.<subdomain>.workers.dev` với subdomain thực của tài khoản, không thêm /bridge. Tạo BRIDGE_SECRET riêng bằng trình quản lý mật khẩu (ít nhất 32 byte ngẫu nhiên). APP_PIN phải giống PIN local và secret APP_PIN trên Worker. Không dùng lại BRIDGE_SECRET làm PIN. Không commit file này. Nếu đổi PIN, cập nhật cả ba nơi rồi khởi động lại bridge. Khi dùng server đã chạy sẵn, bảo đảm server chỉ nghe trên loopback nếu không cần LAN.
+
+### Triển khai
+
+1. Đăng nhập tài khoản Cloudflare có workers.dev.
+
+```powershell
+pnpm --filter cloudflare exec wrangler login
+```
+
+2. Nhập lần lượt hai giá trị tương ứng với bridge/.env tại lời nhắc của Wrangler. Nếu Wrangler hỏi tạo Worker warroom-chat lần đầu, kiểm tra tên và tài khoản trước khi tiếp tục.
+
+```powershell
+pnpm --filter cloudflare exec wrangler secret put BRIDGE_SECRET
+pnpm --filter cloudflare exec wrangler secret put APP_PIN
+```
+
+3. Build và phát hành, đối chiếu URL Wrangler in ra với RELAY_URL rồi cài tác vụ cho người dùng hiện tại.
+
+```powershell
+pnpm build && pnpm --filter cloudflare deploy
+.\scripts\install-startup.ps1
+```
+
+Mở URL HTTPS Wrangler trả về trên điện thoại, nhập PIN rồi thêm vào màn hình chính. Kiểm tra `data/bridge.log` có Connected và `/api/rooms` hoạt động sau khi đăng nhập. Running chỉ xác nhận tiến trình đã bật. Log giữ một bản cũ khoảng 1 MiB. Nếu không có quyền tạo task hoặc Windows tắt VBScript, chạy thử thủ công bằng `pnpm --filter bridge start`.
+
+### Gỡ tự chạy
+
+```powershell
+.\scripts\uninstall-startup.ps1
+```
+
+Script dừng bridge và server con của nó, giữ server có sẵn, dữ liệu và Worker. Muốn ngừng cung cấp giao diện công khai, tắt Worker trong tài khoản Cloudflare.

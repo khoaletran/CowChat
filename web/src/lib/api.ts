@@ -56,6 +56,9 @@ export interface ProfileOptions {
 }
 
 export const api = {
+  bridge: (enabled?: boolean) => request<{enabled:boolean; online:boolean}>('/local/bridge', {
+    method:'POST', body:JSON.stringify({enabled}),
+  }),
   profile: (agent: AgentId) => request<ProfileOptions>('/profiles/' + agent),
   saveProfile: (agent: AgentId, profile: Profile) =>
     request<{ ok: boolean }>('/profiles/' + agent, { method: 'PUT', body: JSON.stringify(profile) }),

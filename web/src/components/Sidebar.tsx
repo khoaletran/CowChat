@@ -1,3 +1,4 @@
+import { BridgeSwitch } from './BridgeSwitch';
 import { useMemo, useState, type FormEvent } from 'react';
 import { Folder, HelpCircle, Moon, Plus, Search, Settings, Sun, Trash2, X } from 'lucide-react';
 import type { Room } from '../types';
@@ -212,6 +213,7 @@ export function Sidebar({
         </div>
       </div>
 
+      <BridgeSwitch />
       {/* Search + Messenger/Zalo filter pills */}
       <div className="flex flex-col gap-2.5 p-3 pb-2">
         <div className="relative">

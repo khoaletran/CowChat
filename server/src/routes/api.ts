@@ -1,3 +1,4 @@
+import { bridgeRoutes } from './bridge.js';
 import { execFile } from 'node:child_process';
 import { networkInterfaces } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -131,6 +132,8 @@ export function createApiRouter(port: number): express.Router {
     }
     res.status(401).json({ error: 'Cần nhập mã PIN để truy cập' });
   });
+
+  bridgeRoutes(router, port);
 
   router.post('/auth/pin', (req: Request, res: Response) => {
     if (process.env.WARROOM_PIN?.trim()) {

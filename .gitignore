@@ -6,3 +6,7 @@ data/*.db-wal
 .env
 .env.local
 *.log
+
+.wrangler/
+.dev.vars*
+data/bridge.log.1
