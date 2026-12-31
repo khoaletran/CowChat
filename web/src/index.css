@@ -1,0 +1,160 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface-subtle: #eceef2;
+  --surface-hover: #e5e8ee;
+  --border: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.16);
+  --text-primary: #111318;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+  --accent: #0068ff;
+  --accent-hover: #0057d6;
+  --accent-soft: rgba(0, 104, 255, 0.09);
+  --anti: #4f46e5;
+  --codex: #0f766e;
+  --approve: #15803d;
+  --approve-soft: rgba(21, 128, 61, 0.1);
+  --changes: #b45309;
+  --changes-soft: rgba(180, 83, 9, 0.1);
+  --reject: #b91c1c;
+  --reject-soft: rgba(185, 28, 28, 0.1);
+}
+
+.dark {
+  --bg: #111214;
+  --surface: #181a1e;
+  --surface-subtle: #202328;
+  --surface-hover: #282c33;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text-primary: #f1f3f5;
+  --text-secondary: #adb5bd;
+  --text-muted: #7c8490;
+  --accent: #0068ff;
+  --accent-hover: #1b78ff;
+  --accent-soft: rgba(0, 104, 255, 0.18);
+  --anti: #818cf8;
+  --codex: #2dd4bf;
+  --approve: #4ade80;
+  --approve-soft: rgba(74, 222, 128, 0.14);
+  --changes: #fbbf24;
+  --changes-soft: rgba(251, 191, 36, 0.14);
+  --reject: #f87171;
+  --reject-soft: rgba(248, 113, 113, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--text-primary);
+  font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono-num {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 3px;
+}
+
+/* Markdown styling inside chat bubbles and plan modals */
+.md-content p {
+  margin: 0 0 8px 0;
+}
+.md-content p:last-child {
+  margin-bottom: 0;
+}
+.md-content ul,
+.md-content ol {
+  margin: 4px 0 8px 0;
+  padding-left: 20px;
+}
+.md-content li {
+  margin: 2px 0;
+}
+.md-content h1,
+.md-content h2,
+.md-content h3 {
+  font-weight: 600;
+  margin: 12px 0 6px 0;
+  line-height: 1.35;
+}
+.md-content h1 {
+  font-size: 16px;
+}
+.md-content h2 {
+  font-size: 15px;
+}
+.md-content h3 {
+  font-size: 14px;
+}
+.md-content code {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12.5px;
+  background: var(--surface-subtle);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.md-content pre {
+  margin: 8px 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: #14161a;
+  color: #e5e7eb;
+  overflow-x: auto;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.md-content pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+.md-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0;
+  font-size: 13px;
+}
+.md-content th,
+.md-content td {
+  border: 1px solid var(--border);
+  padding: 6px 10px;
+  text-align: left;
+}
+.md-content th {
+  background: var(--surface-subtle);
+  font-weight: 500;
+}
+.md-content-inverse code {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+.md-content-inverse a {
+  color: #ffffff;
+  text-decoration: underline;
+}

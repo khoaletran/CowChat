@@ -1,0 +1,16 @@
+{
+  "name": "anti-codex-chat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local Zalo-style chat app for Anti (agy), Codex, and the owner to discuss plans, vote, and dispatch scoped work.",
+  "scripts": {
+    "dev": "concurrently -k -n server,web -c blue,green \"pnpm --filter server dev\" \"pnpm --filter web dev\"",
+    "build": "pnpm -r build",
+    "start": "pnpm --filter server start",
+    "test:api": "pnpm --filter server test:api",
+    "mcp": "pnpm --filter mcp start"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
