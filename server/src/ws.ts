@@ -13,7 +13,11 @@ export function attachWebSocket(server: Server): WebSocketServer {
     if (pin) {
       const url = new URL(req.url || '/ws', 'http://localhost');
       const supplied = url.searchParams.get('pin') || '';
-      if (supplied !== pin) {
+      const addr = req.socket.remoteAddress || '';
+      const isLoopback = addr === '127.0.0.1' || addr === '::1' || addr === '::ffff:127.0.0.1';
+      const bridgePin = process.env.APP_PIN?.trim() || '';
+      const ok = supplied === pin || (isLoopback && bridgePin !== '' && supplied === bridgePin);
+      if (!ok) {
         socket.close(4001, 'PIN required');
         return;
       }
