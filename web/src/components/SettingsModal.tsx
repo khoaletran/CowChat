@@ -120,7 +120,7 @@ function AgentConfigCard({
 
   const selected = data?.models.find((m) => m.id === draft?.model);
   const levels = selected?.efforts ?? [];
-  const optional = agent === 'codex' || !levels.length;
+  const optional = agent === 'codex' || !levels.length || selected?.effortMode === 'flag';
   const valid =
     Boolean(draft && selected) &&
     (levels.includes(draft!.effort) || (optional && !draft!.effort));
@@ -226,7 +226,7 @@ function AgentConfigCard({
                   const nextModel = data.models.find((m) => m.id === e.target.value)!;
                   const nextEffort = nextModel.efforts.includes(draft.effort)
                     ? draft.effort
-                    : agent === 'codex'
+                    : agent === 'codex' || nextModel.effortMode === 'flag'
                       ? ''
                       : nextModel.efforts.includes('medium')
                         ? 'medium'

@@ -50,7 +50,7 @@ export interface Profile { model: string; effort: string; mode: string }
 export interface ProfileOptions {
   profile: Profile;
   defaults: Profile;
-  models: { id: string; name: string; efforts: string[] }[];
+  models: { id: string; name: string; efforts: string[]; effortMode?: 'suffix' | 'flag' }[];
   modes: string[];
   warning: string;
 }

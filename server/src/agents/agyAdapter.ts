@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 
-import { getProfile } from './profiles.js';
+import { getProfile, usesEffortFlag } from './profiles.js';
 
 export interface AgentRunOptions {
   prompt: string;
@@ -63,12 +63,25 @@ function extractSessionId(obj: Record<string, unknown>): string | null {
 
 export async function runAgy(options: AgentRunOptions): Promise<AgentRunResult> {
   const { model, effort, mode } = getProfile('anti');
+  const modelArgs: string[] = [];
+  if (model && effort) {
+    if (usesEffortFlag(model)) {
+      modelArgs.push('--model', model, '--effort', effort);
+    } else {
+      modelArgs.push('--model', `${model}-${effort}`);
+    }
+  } else if (model) {
+    modelArgs.push('--model', model);
+  } else if (effort) {
+    modelArgs.push('--effort', effort);
+  }
+
   const args = [
     '--output-format',
     'stream-json',
     '--mode',
     options.mode === 'execute' ? mode : 'plan',
-    ...(model ? ['--model', effort ? model + '-' + effort : model] : []),
+    ...modelArgs,
   ];
 
   if (options.workspacePath?.trim()) {

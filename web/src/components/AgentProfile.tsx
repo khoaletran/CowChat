@@ -31,7 +31,7 @@ export function AgentProfile({ agent, onClose }: { agent: AgentId; onClose: () =
 
   const selected = data?.models.find(m => m.id === draft?.model);
   const levels = selected?.efforts ?? [];
-  const optional = agent === 'codex' || !levels.length;
+  const optional = agent === 'codex' || !levels.length || selected?.effortMode === 'flag';
   const valid = draft && selected && (levels.includes(draft.effort) || (optional && !draft.effort));
   const color = 'var(--' + agent + ')';
   return (
@@ -58,7 +58,8 @@ export function AgentProfile({ agent, onClose }: { agent: AgentId; onClose: () =
         <label className="block font-medium">Model
           <select className={field} value={draft.model} disabled={busy} onChange={e => {
             const model = data.models.find(m => m.id === e.target.value)!;
-            const effort = model.efforts.includes(draft.effort) ? draft.effort : agent === 'codex' ? '' :
+            const effort = model.efforts.includes(draft.effort) ? draft.effort :
+              agent === 'codex' || model.effortMode === 'flag' ? '' :
               model.efforts.includes('medium') ? 'medium' : model.efforts[0] || '';
             setDraft({ ...draft, model: model.id, effort });
           }}>
