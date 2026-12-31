@@ -22,6 +22,7 @@ import type {
   Room,
   VoteDecision,
 } from '../types';
+import { FarmBackdrop } from './FarmBackdrop';
 import { AvatarBadge, PastureEmptyArt } from './FarmIcons';
 import { FolderPicker } from './FolderPicker';
 import { MessageBubble } from './MessageBubble';
@@ -248,8 +249,10 @@ export function ChatWindow({
       </header>
 
       {/* Messages */}
-      <div className="pasture-bg flex-1 overflow-y-auto px-3 py-4 md:px-6">
-        <div className="chat-stream mx-auto flex max-w-4xl flex-col gap-3">
+      <div className="relative flex-1 overflow-hidden">
+        <FarmBackdrop />
+        <div className="relative z-10 h-full overflow-x-hidden overflow-y-auto px-3 py-4 md:px-6">
+        <div className="chat-stream mx-auto flex w-full max-w-4xl flex-col gap-3">
           {!hasUserMessages && (
             <div className="mx-auto my-2 w-full max-w-xl rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]">
               <div className="flex flex-col items-center text-center">
@@ -366,6 +369,7 @@ export function ChatWindow({
           )}
 
           <div ref={bottomRef} />
+        </div>
         </div>
       </div>
 

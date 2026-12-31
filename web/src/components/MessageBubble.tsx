@@ -54,8 +54,8 @@ export function MessageBubble({
 }: MessageBubbleProps) {
   if (message.sender === 'system') {
     return (
-      <div className="my-3 flex flex-col items-center">
-        <div className="max-w-lg rounded-xl border border-[var(--border)] bg-[var(--straw)] px-3.5 py-1.5 text-center text-[12px] font-medium text-[var(--text-secondary)]">
+      <div className="my-2 flex flex-col items-center">
+        <div className="max-w-lg rounded-xl border border-[var(--border)] bg-[var(--straw)]/90 px-3.5 py-1.5 text-center text-[12px] font-medium text-[var(--text-secondary)] shadow-[var(--shadow-sm)]">
           {message.content === 'Phòng đã sẵn sàng. Nhắn đề bài và chọn @Anti, @Codex hoặc bấm Thảo luận để hai bên trao đổi và lập thẻ kế hoạch.'
             ? 'Phòng đã sẵn sàng. Tag @Anti hoặc @Codex để gọi trợ lý. Tin nhắn không có tag sẽ không gọi ai.'
             : message.content}
@@ -73,10 +73,20 @@ export function MessageBubble({
     mine: message.reactions.some((r) => r.kind === item.kind && r.actor === 'boss'),
   })).filter((r) => r.count > 0);
 
+  const bubbleClass = isBoss
+    ? 'rounded-2xl rounded-tr-sm bubble-boss'
+    : message.status === 'error'
+      ? 'rounded-2xl rounded-tl-sm border border-[var(--reject)] bg-[var(--reject-soft)] text-[var(--reject)]'
+      : isAnti
+        ? 'rounded-2xl rounded-tl-sm bubble-anti'
+        : 'rounded-2xl rounded-tl-sm bubble-codex';
+
   return (
-    <div className={`group flex gap-2.5 ${isBoss ? 'justify-end' : 'justify-start'}`}>
+    <div className={`group flex min-w-0 gap-2.5 ${isBoss ? 'justify-end' : 'justify-start'}`}>
       {!isBoss && (
-        <button type="button" title={isAnti ? 'Chỉnh hồ sơ Anti' : 'Chỉnh hồ sơ Codex'}
+        <button
+          type="button"
+          title={isAnti ? 'Cài đặt Anti' : 'Cài đặt Codex'}
           onClick={() => onProfile(isAnti ? 'anti' : 'codex')}
           className="mt-1 shrink-0 transition-transform active:scale-95"
         >
@@ -84,28 +94,65 @@ export function MessageBubble({
         </button>
       )}
 
-      <div className={`flex min-w-0 max-w-[82%] flex-col md:max-w-[74%] ${isBoss ? 'items-end' : 'items-start'}`}>
-        {!isBoss && (
-          <div className="mb-1 flex items-center gap-2">
-            <span className="text-[12px] font-medium text-[var(--text-primary)]">
-              {senderLabel(message.sender)}
-            </span>
-            <span className="font-mono-num text-[11px] text-[var(--text-muted)]">
-              {formatTime(message.createdAt)}
-            </span>
-          </div>
-        )}
-
-        <div className="relative flex w-full flex-col" style={{ alignItems: isBoss ? 'flex-end' : 'flex-start' }}>
-          <div
-            className={`msg-bubble relative rounded-2xl px-3.5 py-2.5 text-[14px] leading-relaxed shadow-[var(--shadow-sm)] ${
-              isBoss
-                ? 'rounded-tr-sm bg-[var(--accent)] text-white'
-                : message.status === 'error'
-                  ? 'rounded-tl-sm border border-[var(--reject)] bg-[var(--reject-soft)] text-[var(--reject)]'
-                  : 'rounded-tl-sm border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)]'
-            }`}
+      <div
+        className={`flex min-w-0 max-w-[82%] flex-col md:max-w-[72%] ${
+          isBoss ? 'items-end' : 'items-start'
+        }`}
+      >
+        <div className={`mb-1 flex items-center gap-2 ${isBoss ? 'flex-row-reverse' : ''}`}>
+          <span
+            className="text-[12px] font-bold"
+            style={{
+              color: isBoss
+                ? 'var(--text-primary)'
+                : isAnti
+                  ? 'var(--anti)'
+                  : 'var(--codex)',
+            }}
           >
+            {senderLabel(message.sender)}
+          </span>
+          <span className="font-mono-num text-[11px] text-[var(--text-muted)]">
+            {formatTime(message.createdAt)}
+          </span>
+        </div>
+
+        <div
+          className="relative flex w-full min-w-0 flex-col"
+          style={{ alignItems: isBoss ? 'flex-end' : 'flex-start' }}
+        >
+          <div
+            className={`msg-bubble relative max-w-full overflow-hidden px-3.5 py-2.5 text-[14px] leading-relaxed shadow-[var(--shadow-sm)] ${bubbleClass}`}
+          >
+            {/* Subtle signature corner motif */}
+            {!isBoss && message.status !== 'error' && isAnti && (
+              <svg
+                className="pointer-events-none absolute -right-1 -top-1 opacity-15"
+                width="44"
+                height="32"
+                viewBox="0 0 44 32"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle cx="32" cy="8" r="10" fill="var(--anti)" />
+                <circle cx="16" cy="4" r="5" fill="var(--anti)" />
+              </svg>
+            )}
+            {!isBoss && message.status !== 'error' && !isAnti && (
+              <svg
+                className="pointer-events-none absolute -right-1 -top-1 opacity-20"
+                width="46"
+                height="32"
+                viewBox="0 0 46 32"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle cx="36" cy="10" r="8" fill="var(--codex)" />
+                <circle cx="24" cy="6" r="7" fill="var(--codex)" />
+                <circle cx="16" cy="12" r="5" fill="var(--codex)" />
+              </svg>
+            )}
+
             {replyTarget && (
               <div
                 className={`mb-2 rounded-lg border-l-2 px-2.5 py-1 text-[12px] ${
@@ -114,12 +161,12 @@ export function MessageBubble({
                     : 'border-[var(--accent)] bg-[var(--surface-subtle)] text-[var(--text-secondary)]'
                 }`}
               >
-                <div className="font-medium">{senderLabel(replyTarget.sender)}</div>
+                <div className="font-semibold">{senderLabel(replyTarget.sender)}</div>
                 <div className="line-clamp-1">{replyTarget.content}</div>
               </div>
             )}
 
-            <div className={`md-content ${isBoss ? 'md-content-inverse' : ''}`}>
+            <div className={`md-content relative z-10 ${isBoss ? 'md-content-inverse' : ''}`}>
               {message.content ? (
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown>
               ) : (
@@ -128,7 +175,7 @@ export function MessageBubble({
             </div>
 
             {message.status === 'error' && !isBoss && (
-              <div className="mt-2.5 flex flex-wrap gap-2 border-t border-[var(--reject)]/20 pt-2">
+              <div className="relative z-10 mt-2.5 flex flex-wrap gap-2 border-t border-[var(--reject)]/20 pt-2">
                 <button
                   type="button"
                   onClick={() => onProfile(isAnti ? 'anti' : 'codex')}
@@ -145,12 +192,6 @@ export function MessageBubble({
                   <RotateCcw size={12} strokeWidth={1.75} />
                   Thử lại
                 </button>
-              </div>
-            )}
-
-            {isBoss && (
-              <div className="font-mono-num mt-1 text-right text-[10.5px] text-white/75">
-                {formatTime(message.createdAt)}
               </div>
             )}
           </div>
@@ -217,6 +258,12 @@ export function MessageBubble({
           />
         )}
       </div>
+
+      {isBoss && (
+        <div className="mt-1 shrink-0">
+          <AvatarBadge sender="boss" size={34} />
+        </div>
+      )}
     </div>
   );
 }

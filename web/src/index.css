@@ -29,6 +29,12 @@
   --shadow-sm: 0 1px 2px rgba(92, 64, 51, 0.06);
   --shadow-card: 0 4px 16px -4px rgba(92, 64, 51, 0.09), 0 1px 3px rgba(92, 64, 51, 0.05);
   --shadow-md: 0 12px 32px -8px rgba(60, 40, 28, 0.16), 0 2px 8px rgba(60, 40, 28, 0.06);
+  --bubble-boss-bg: #357F43;
+  --bubble-boss-border: rgba(232, 190, 77, 0.6);
+  --bubble-anti-bg: #FFFDFB;
+  --bubble-anti-border: rgba(109, 74, 255, 0.28);
+  --bubble-codex-bg: #F3FAF6;
+  --bubble-codex-border: rgba(31, 138, 112, 0.26);
 }
 
 .dark {
@@ -60,6 +66,12 @@
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
   --shadow-card: 0 4px 18px -4px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.2);
   --shadow-md: 0 16px 36px -8px rgba(0, 0, 0, 0.5), 0 2px 10px rgba(0, 0, 0, 0.3);
+  --bubble-boss-bg: #2D6E3D;
+  --bubble-boss-border: rgba(244, 211, 94, 0.45);
+  --bubble-anti-bg: rgba(37, 32, 52, 0.92);
+  --bubble-anti-border: rgba(167, 139, 250, 0.34);
+  --bubble-codex-bg: rgba(24, 42, 36, 0.92);
+  --bubble-codex-border: rgba(94, 234, 212, 0.28);
 }
 
 * {
@@ -82,6 +94,74 @@ body,
   background-color: var(--bg);
   background-image: radial-gradient(var(--dot-color) 1.25px, transparent 1.25px);
   background-size: 20px 20px;
+}
+
+.farm-day {
+  display: block;
+}
+.farm-night {
+  display: none;
+}
+.dark .farm-day {
+  display: none;
+}
+.dark .farm-night {
+  display: block;
+}
+
+@keyframes firefly-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(var(--ff-dx, 18px), var(--ff-dy, -22px), 0);
+  }
+}
+
+@keyframes firefly-glow {
+  0%, 100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+.firefly {
+  position: absolute;
+  border-radius: 9999px;
+  background-color: #FFE88A;
+  box-shadow: 0 0 8px 3px rgba(253, 224, 71, 0.65), 0 0 18px 6px rgba(250, 204, 21, 0.28);
+  animation-name: firefly-float, firefly-glow;
+  animation-timing-function: ease-in-out, ease-in-out;
+  animation-iteration-count: infinite, infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .firefly {
+    animation: none;
+    opacity: 0.65;
+  }
+}
+
+/* Distinct speaker bubbles */
+.bubble-boss {
+  background-color: var(--bubble-boss-bg);
+  border: 1px solid var(--bubble-boss-border);
+  color: #ffffff;
+}
+.bubble-anti {
+  background-color: var(--bubble-anti-bg);
+  border: 1px solid var(--bubble-anti-border);
+  border-left: 3px solid var(--anti);
+  color: var(--text-primary);
+}
+.bubble-codex {
+  background-color: var(--bubble-codex-bg);
+  border: 1px solid var(--bubble-codex-border);
+  border-left: 3px solid var(--codex);
+  color: var(--text-primary);
 }
 
 .density-compact .chat-stream {
@@ -113,6 +193,11 @@ body,
 }
 
 /* Markdown styling inside chat bubbles and plan modals */
+.md-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+}
 .md-content p {
   margin: 0 0 8px 0;
 }
@@ -153,6 +238,7 @@ body,
 .md-content pre {
   margin: 8px 0;
   padding: 12px;
+  max-width: 100%;
   border-radius: 10px;
   background: #221D18;
   color: #F5EFE4;
