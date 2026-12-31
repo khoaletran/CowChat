@@ -74,12 +74,12 @@ export function MessageBubble({
   })).filter((r) => r.count > 0);
 
   const bubbleClass = isBoss
-    ? 'rounded-2xl rounded-tr-sm bubble-boss'
+    ? 'bubble-boss'
     : message.status === 'error'
-      ? 'rounded-2xl rounded-tl-sm border border-[var(--reject)] bg-[var(--reject-soft)] text-[var(--reject)]'
+      ? 'rounded-3xl rounded-tl-lg border border-[var(--reject)] bg-[var(--reject-soft)] text-[var(--reject)]'
       : isAnti
-        ? 'rounded-2xl rounded-tl-sm bubble-anti'
-        : 'rounded-2xl rounded-tl-sm bubble-codex';
+        ? 'bubble-anti'
+        : 'bubble-codex';
 
   return (
     <div className={`group flex min-w-0 gap-2.5 ${isBoss ? 'justify-end' : 'justify-start'}`}>
@@ -122,20 +122,20 @@ export function MessageBubble({
           style={{ alignItems: isBoss ? 'flex-end' : 'flex-start' }}
         >
           <div
-            className={`msg-bubble relative max-w-full overflow-hidden px-3.5 py-2.5 text-[14px] leading-relaxed shadow-[var(--shadow-sm)] ${bubbleClass}`}
+            className={`msg-bubble relative max-w-full overflow-hidden px-4 py-3 text-[14px] leading-relaxed ${bubbleClass}`}
           >
             {/* Subtle signature corner motif */}
             {!isBoss && message.status !== 'error' && isAnti && (
               <svg
-                className="pointer-events-none absolute -right-1 -top-1 opacity-15"
+                className="pointer-events-none absolute -right-1 -top-1 opacity-20"
                 width="44"
                 height="32"
                 viewBox="0 0 44 32"
                 fill="none"
                 aria-hidden="true"
               >
-                <circle cx="32" cy="8" r="10" fill="var(--anti)" />
-                <circle cx="16" cy="4" r="5" fill="var(--anti)" />
+                <circle cx="33" cy="8" r="9" fill="#F4A7C7" />
+                <circle cx="17" cy="5" r="5" fill="#C4B5FD" />
               </svg>
             )}
             {!isBoss && message.status !== 'error' && !isAnti && (

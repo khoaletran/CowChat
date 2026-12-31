@@ -159,13 +159,13 @@ export function Sidebar({
                 <div
                   key={room.id}
                   onClick={() => onSelectRoom(room.id)}
-                  className={`group relative flex cursor-pointer items-start gap-3 rounded-xl px-3 py-2.5 transition-colors ${
+                  className={`group relative flex cursor-pointer items-start gap-3 rounded-2xl px-3 py-2.5 transition-colors ${
                     isActive
-                      ? 'bg-[var(--accent-soft)]'
-                      : 'hover:bg-[var(--surface-subtle)]'
+                      ? 'border border-[var(--border-strong)] bg-[var(--accent-soft)] shadow-[var(--shadow-sm)]'
+                      : 'border border-transparent hover:bg-[var(--surface-subtle)]'
                   }`}
                 >
-                  <div className="relative mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--straw)] text-[13px] font-bold text-[var(--text-primary)]">
+                  <div className="relative mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--straw)] text-[13px] font-bold text-[var(--text-primary)] shadow-[var(--shadow-sm)]">
                     {room.name.slice(0, 2).toUpperCase()}
                     {isLive && (
                       <span
@@ -219,9 +219,9 @@ export function Sidebar({
         <button
           type="button"
           onClick={() => setShowCreate(true)}
-          className="flex h-9 w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] text-[13px] font-semibold text-white shadow-[var(--shadow-sm)] transition-colors hover:bg-[var(--accent-hover)]"
+          className="btn-tactile-primary flex h-9 w-full items-center justify-center gap-2 rounded-full text-[13px] font-bold"
         >
-          <Plus size={15} strokeWidth={1.75} />
+          <Plus size={15} strokeWidth={2} />
           Tạo phòng
         </button>
         <div className="grid grid-cols-2 gap-1.5">

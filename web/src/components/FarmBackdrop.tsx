@@ -4,46 +4,65 @@ const FIREFLIES: Array<{
   left: string;
   top: string;
   size: number;
+  bokeh?: boolean;
   dx: string;
   dy: string;
   floatDur: string;
   glowDur: string;
   delay: string;
 }> = [
-  { left: '8%', top: '72%', size: 4, dx: '22px', dy: '-26px', floatDur: '11s', glowDur: '3.2s', delay: '0s' },
-  { left: '16%', top: '58%', size: 3.5, dx: '-18px', dy: '-30px', floatDur: '13s', glowDur: '4.1s', delay: '-1.8s' },
-  { left: '24%', top: '78%', size: 5, dx: '28px', dy: '-20px', floatDur: '10s', glowDur: '2.9s', delay: '-0.6s' },
-  { left: '33%', top: '66%', size: 3, dx: '-24px', dy: '-18px', floatDur: '14s', glowDur: '3.7s', delay: '-3.1s' },
-  { left: '42%', top: '80%', size: 4.5, dx: '16px', dy: '-34px', floatDur: '12s', glowDur: '3.5s', delay: '-2.2s' },
-  { left: '51%', top: '60%', size: 3.5, dx: '-20px', dy: '-22px', floatDur: '15s', glowDur: '4.4s', delay: '-4.0s' },
-  { left: '60%', top: '74%', size: 4, dx: '26px', dy: '-24px', floatDur: '11.5s', glowDur: '3.1s', delay: '-1.1s' },
-  { left: '69%', top: '62%', size: 3.5, dx: '-16px', dy: '-28px', floatDur: '13.5s', glowDur: '3.9s', delay: '-2.7s' },
-  { left: '78%', top: '76%', size: 5, dx: '-26px', dy: '-18px', floatDur: '10.5s', glowDur: '2.8s', delay: '-0.4s' },
-  { left: '86%', top: '54%', size: 3, dx: '-14px', dy: '-24px', floatDur: '12.5s', glowDur: '4.2s', delay: '-3.5s' },
-  { left: '92%', top: '70%', size: 4, dx: '-22px', dy: '-26px', floatDur: '11.8s', glowDur: '3.3s', delay: '-1.5s' },
-  { left: '12%', top: '38%', size: 3, dx: '18px', dy: '-16px', floatDur: '14.5s', glowDur: '4.5s', delay: '-2.4s' },
-  { left: '46%', top: '44%', size: 3, dx: '-18px', dy: '-18px', floatDur: '16s', glowDur: '4.0s', delay: '-5.2s' },
-  { left: '74%', top: '40%', size: 3.5, dx: '14px', dy: '-20px', floatDur: '13.2s', glowDur: '3.6s', delay: '-1.9s' },
-  { left: '29%', top: '48%', size: 3.5, dx: '20px', dy: '-22px', floatDur: '12.8s', glowDur: '3.8s', delay: '-3.9s' },
-  { left: '64%', top: '84%', size: 4, dx: '18px', dy: '-28px', floatDur: '11.2s', glowDur: '3.0s', delay: '-0.9s' },
+  { left: '6%', top: '74%', size: 8, bokeh: true, dx: '26px', dy: '-30px', floatDur: '11s', glowDur: '3.4s', delay: '0s' },
+  { left: '14%', top: '58%', size: 4, dx: '-18px', dy: '-26px', floatDur: '13s', glowDur: '4.1s', delay: '-1.8s' },
+  { left: '22%', top: '80%', size: 5.5, dx: '28px', dy: '-22px', floatDur: '10s', glowDur: '2.9s', delay: '-0.6s' },
+  { left: '31%', top: '65%', size: 3.5, dx: '-24px', dy: '-18px', floatDur: '14s', glowDur: '3.7s', delay: '-3.1s' },
+  { left: '40%', top: '82%', size: 7, bokeh: true, dx: '18px', dy: '-34px', floatDur: '12s', glowDur: '3.5s', delay: '-2.2s' },
+  { left: '49%', top: '59%', size: 4, dx: '-20px', dy: '-22px', floatDur: '15s', glowDur: '4.4s', delay: '-4.0s' },
+  { left: '58%', top: '75%', size: 4.5, dx: '26px', dy: '-24px', floatDur: '11.5s', glowDur: '3.1s', delay: '-1.1s' },
+  { left: '67%', top: '62%', size: 3.5, dx: '-16px', dy: '-28px', floatDur: '13.5s', glowDur: '3.9s', delay: '-2.7s' },
+  { left: '76%', top: '77%', size: 8.5, bokeh: true, dx: '-26px', dy: '-22px', floatDur: '10.5s', glowDur: '2.8s', delay: '-0.4s' },
+  { left: '84%', top: '52%', size: 4, dx: '-14px', dy: '-24px', floatDur: '12.5s', glowDur: '4.2s', delay: '-3.5s' },
+  { left: '91%', top: '69%', size: 5, dx: '-22px', dy: '-26px', floatDur: '11.8s', glowDur: '3.3s', delay: '-1.5s' },
+  { left: '11%', top: '34%', size: 3.5, dx: '18px', dy: '-16px', floatDur: '14.5s', glowDur: '4.5s', delay: '-2.4s' },
+  { left: '28%', top: '44%', size: 4, dx: '20px', dy: '-22px', floatDur: '12.8s', glowDur: '3.8s', delay: '-3.9s' },
+  { left: '45%', top: '41%', size: 3.5, dx: '-18px', dy: '-18px', floatDur: '16s', glowDur: '4.0s', delay: '-5.2s' },
+  { left: '62%', top: '86%', size: 4.5, dx: '18px', dy: '-28px', floatDur: '11.2s', glowDur: '3.0s', delay: '-0.9s' },
+  { left: '73%', top: '38%', size: 4, dx: '14px', dy: '-20px', floatDur: '13.2s', glowDur: '3.6s', delay: '-1.9s' },
+  { left: '88%', top: '36%', size: 3, dx: '-16px', dy: '-18px', floatDur: '14.0s', glowDur: '4.3s', delay: '-2.8s' },
+  { left: '19%', top: '68%', size: 3.5, dx: '22px', dy: '-20px', floatDur: '12.2s', glowDur: '3.4s', delay: '-1.3s' },
+  { left: '36%', top: '72%', size: 4, dx: '-14px', dy: '-24px', floatDur: '11.7s', glowDur: '3.2s', delay: '-3.0s' },
+  { left: '54%', top: '70%', size: 7.5, bokeh: true, dx: '16px', dy: '-20px', floatDur: '13.8s', glowDur: '3.9s', delay: '-4.4s' },
+  { left: '79%', top: '63%', size: 3.5, dx: '-20px', dy: '-16px', floatDur: '10.9s', glowDur: '3.1s', delay: '-0.7s' },
+  { left: '94%', top: '82%', size: 6.5, bokeh: true, dx: '-24px', dy: '-28px', floatDur: '12.6s', glowDur: '3.7s', delay: '-2.1s' },
 ];
 
 const STARS = [
-  { cx: 90, cy: 52, r: 1.4, o: 0.7 },
-  { cx: 185, cy: 36, r: 1.1, o: 0.5 },
-  { cx: 290, cy: 78, r: 1.6, o: 0.65 },
-  { cx: 410, cy: 44, r: 1.2, o: 0.55 },
-  { cx: 530, cy: 64, r: 1.5, o: 0.7 },
-  { cx: 640, cy: 32, r: 1.0, o: 0.45 },
-  { cx: 760, cy: 86, r: 1.4, o: 0.6 },
-  { cx: 880, cy: 48, r: 1.7, o: 0.75 },
-  { cx: 980, cy: 72, r: 1.1, o: 0.5 },
-  { cx: 1090, cy: 38, r: 1.5, o: 0.65 },
-  { cx: 140, cy: 118, r: 1.0, o: 0.4 },
-  { cx: 360, cy: 132, r: 1.3, o: 0.5 },
-  { cx: 600, cy: 110, r: 1.1, o: 0.45 },
-  { cx: 820, cy: 128, r: 1.2, o: 0.45 },
-  { cx: 1020, cy: 122, r: 1.0, o: 0.4 },
+  { cx: 80, cy: 56, r: 1.5, d: '0s' },
+  { cx: 170, cy: 34, r: 1.2, d: '-1.2s' },
+  { cx: 265, cy: 84, r: 1.7, d: '-2.4s' },
+  { cx: 380, cy: 42, r: 1.3, d: '-0.7s' },
+  { cx: 490, cy: 68, r: 1.6, d: '-3.1s' },
+  { cx: 610, cy: 28, r: 1.2, d: '-1.8s' },
+  { cx: 730, cy: 88, r: 1.5, d: '-2.9s' },
+  { cx: 845, cy: 44, r: 1.8, d: '-0.3s' },
+  { cx: 960, cy: 76, r: 1.3, d: '-2.1s' },
+  { cx: 1080, cy: 36, r: 1.6, d: '-1.5s' },
+  { cx: 135, cy: 124, r: 1.1, d: '-3.4s' },
+  { cx: 340, cy: 138, r: 1.4, d: '-0.9s' },
+  { cx: 560, cy: 112, r: 1.2, d: '-2.6s' },
+  { cx: 790, cy: 132, r: 1.3, d: '-1.1s' },
+  { cx: 1015, cy: 126, r: 1.2, d: '-3.8s' },
+];
+
+const DAISIES = [
+  { x: 148, y: 548, s: 1 },
+  { x: 184, y: 562, s: 0.85 },
+  { x: 268, y: 554, s: 0.9 },
+  { x: 420, y: 558, s: 1.05 },
+  { x: 492, y: 548, s: 0.8 },
+  { x: 642, y: 562, s: 0.95 },
+  { x: 760, y: 556, s: 0.85 },
+  { x: 962, y: 564, s: 1 },
+  { x: 1044, y: 554, s: 0.9 },
 ];
 
 export function FarmBackdrop() {
@@ -52,13 +71,13 @@ export function FarmBackdrop() {
       className="farm-backdrop pointer-events-none absolute inset-0 overflow-hidden select-none"
       aria-hidden="true"
     >
-      {/* Day scenic layer (shown in light mode) */}
+      {/* Day scenic layer: Ghibli pastel morning pasture */}
       <div className="farm-day absolute inset-0">
         <div
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, #E8F4F0 0%, #F4F7E9 48%, #FAF4E8 100%)',
+              'linear-gradient(180deg, #DDF2FF 0%, #EAF7F0 42%, #F5FAE8 72%, #FFF7E6 100%)',
           }}
         />
         <svg
@@ -67,74 +86,112 @@ export function FarmBackdrop() {
           preserveAspectRatio="xMidYMax slice"
           fill="none"
         >
-          {/* Warm morning sun */}
-          <circle cx="960" cy="110" r="64" fill="#FCE588" opacity="0.32" />
-          <circle cx="960" cy="110" r="38" fill="#F9D661" opacity="0.5" />
+          {/* Warm soft sun */}
+          <circle cx="965" cy="112" r="88" fill="#FFE899" opacity="0.24" />
+          <circle cx="965" cy="112" r="56" fill="#FFE07A" opacity="0.38" />
+          <circle cx="965" cy="112" r="36" fill="#FFF0A8" opacity="0.72" />
 
-          {/* Soft clouds */}
-          <g fill="#FFFFFF" opacity="0.72">
-            <path d="M130 120C130 105 142 93 157 93C165 78 181 69 199 69C223 69 243 87 245 110C257 112 266 122 266 134C266 147 255 158 242 158H149C138 158 130 149 130 139Z" />
-            <path d="M620 148C620 137 629 128 640 128C646 117 658 110 672 110C691 110 706 124 708 142C717 143 724 151 724 160C724 170 715 178 705 178H634C626 178 620 172 620 164Z" />
-            <path d="M980 210C980 201 987 194 996 194C1001 185 1010 180 1021 180C1036 180 1048 191 1050 205C1057 206 1062 212 1062 220C1062 228 1055 234 1047 234H992C985 234 980 229 980 223Z" />
+          {/* Fluffy drifting clouds */}
+          <g className="cloud-slow" fill="#FFFFFF" opacity="0.86">
+            <path d="M110 126C110 109 124 95 141 95C150 78 168 68 188 68C215 68 238 88 240 114C254 116 264 127 264 140C264 155 252 167 237 167H132C119 167 110 157 110 145Z" />
+          </g>
+          <g className="cloud-mid" fill="#FFFFFF" opacity="0.78">
+            <path d="M585 152C585 140 595 130 607 130C614 118 627 110 642 110C663 110 680 125 682 145C692 147 700 156 700 166C700 177 690 186 679 186H601C592 186 585 179 585 170Z" />
+            <path d="M980 218C980 208 988 200 998 200C1004 190 1014 184 1026 184C1043 184 1057 196 1059 212C1067 213 1073 220 1073 229C1073 238 1065 245 1056 245H994C986 245 980 239 980 231Z" />
           </g>
 
-          {/* Far rolling hill */}
+          {/* Far pastel hill */}
           <path
-            d="M0 455C180 390 360 400 540 440C720 480 940 390 1200 435V600H0V455Z"
-            fill="#C7DFBF"
-            opacity="0.58"
+            d="M0 448C170 382 365 392 555 436C745 480 945 384 1200 432V600H0V448Z"
+            fill="#C7E4BD"
+            opacity="0.72"
           />
-
-          {/* Cozy red barn on far hill */}
-          <g transform="translate(885, 382)" opacity="0.72">
-            <rect x="0" y="28" width="68" height="44" rx="2" fill="#D97A5C" />
-            <path d="M-8 31L34 2L76 31H-8Z" fill="#9E4A35" />
-            <rect x="23" y="46" width="22" height="26" rx="2" fill="#FFF7E8" />
-            <path d="M23 46L45 72M45 46L23 72" stroke="#D9B596" strokeWidth="1.5" />
-            <rect x="27" y="20" width="14" height="12" rx="1.5" fill="#FFF7E8" />
-          </g>
 
           {/* Windmill */}
-          <g transform="translate(835, 360)" opacity="0.62">
-            <path d="M12 22L4 78H20L12 22Z" fill="#B59B7E" />
-            <circle cx="12" cy="22" r="3.5" fill="#7D6248" />
-            <path d="M12 22L12 0M12 22L32 22M12 22L12 44M12 22L-8 22" stroke="#9D8366" strokeWidth="2.5" strokeLinecap="round" />
+          <g transform="translate(822, 356)" opacity="0.78">
+            <path d="M13 22L4 78H22L13 22Z" fill="#EFE0CC" />
+            <path d="M13 22L9 78H17L13 22Z" fill="#DCC4A7" />
+            <circle cx="13" cy="22" r="4" fill="#9A7B5E" />
+            <path
+              d="M13 22L13 -2M13 22L35 22M13 22L13 46M13 22L-9 22"
+              stroke="#B29375"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
           </g>
 
-          {/* Mid meadow hill */}
-          <path
-            d="M0 500C220 442 460 458 680 492C890 524 1040 468 1200 490V600H0V500Z"
-            fill="#A6CE9A"
-            opacity="0.58"
-          />
-
-          {/* Wooden pasture fence */}
-          <g fill="#C9A87C" opacity="0.58">
-            <rect x="110" y="492" width="6" height="32" rx="2" />
-            <rect x="170" y="486" width="6" height="34" rx="2" />
-            <rect x="230" y="482" width="6" height="36" rx="2" />
-            <rect x="290" y="486" width="6" height="34" rx="2" />
-            <rect x="350" y="492" width="6" height="32" rx="2" />
-            <rect x="96" y="497" width="274" height="4.5" rx="2" />
-            <rect x="96" y="509" width="274" height="4.5" rx="2" />
+          {/* Cute red barn with heart loft window */}
+          <g transform="translate(874, 378)" opacity="0.88">
+            <rect x="0" y="28" width="76" height="48" rx="4" fill="#E38B73" />
+            <path d="M-9 31L38 2L85 31H-9Z" fill="#C4624B" />
+            <path d="M-9 31L38 2L85 31" stroke="#FFF8F0" strokeWidth="2.5" strokeLinecap="round" />
+            <rect x="26" y="48" width="24" height="28" rx="3" fill="#FFF8EC" />
+            <path d="M26 48L50 76M50 48L26 76" stroke="#E0C3A4" strokeWidth="1.6" />
+            <path
+              d="M38 29C38 29 31 24.5 31 20.5C31 18.2 32.8 16.5 35 16.5C36.4 16.5 37.5 17.3 38 18.4C38.5 17.3 39.6 16.5 41 16.5C43.2 16.5 45 18.2 45 20.5C45 24.5 38 29 38 29Z"
+              fill="#FFF8EC"
+            />
           </g>
 
-          {/* Front soft pasture */}
+          {/* Mid matcha meadow */}
           <path
-            d="M0 536C280 508 620 518 920 544C1040 554 1130 542 1200 534V600H0V536Z"
-            fill="#87BC7B"
-            opacity="0.48"
+            d="M0 492C230 436 470 452 695 488C910 522 1055 466 1200 488V600H0V492Z"
+            fill="#A9D39C"
+            opacity="0.72"
           />
+
+          {/* Tiny peaceful cow grazing */}
+          <g transform="translate(300, 468)" opacity="0.82">
+            <ellipse cx="22" cy="18" rx="14" ry="9" fill="#FFFDF8" />
+            <circle cx="18" cy="15" r="4" fill="#6C5243" />
+            <circle cx="28" cy="20" r="3.2" fill="#6C5243" />
+            <rect x="12" y="23" width="3" height="8" rx="1.5" fill="#FFFDF8" />
+            <rect x="20" y="23" width="3" height="8" rx="1.5" fill="#FFFDF8" />
+            <rect x="28" y="23" width="3" height="8" rx="1.5" fill="#FFFDF8" />
+            <circle cx="8" cy="16" r="6" fill="#FFFDF8" />
+            <ellipse cx="5" cy="18" rx="3.4" ry="2.5" fill="#F6C2C2" />
+            <circle cx="8" cy="14" r="1.2" fill="#433228" />
+          </g>
+
+          {/* Soft wooden fence */}
+          <g fill="#D5B893" opacity="0.75">
+            <rect x="92" y="492" width="7" height="34" rx="3" />
+            <rect x="150" y="486" width="7" height="36" rx="3" />
+            <rect x="208" y="482" width="7" height="38" rx="3" />
+            <rect x="266" y="486" width="7" height="36" rx="3" />
+            <rect x="324" y="492" width="7" height="34" rx="3" />
+            <rect x="78" y="498" width="268" height="5" rx="2.5" />
+            <rect x="78" y="511" width="268" height="5" rx="2.5" />
+          </g>
+
+          {/* Foreground meadow */}
+          <path
+            d="M0 532C285 504 630 516 930 542C1050 552 1135 538 1200 530V600H0V532Z"
+            fill="#8DC280"
+            opacity="0.62"
+          />
+
+          {/* Tiny daisies & buttercups */}
+          {DAISIES.map((d, i) => (
+            <g key={i} transform={`translate(${d.x}, ${d.y}) scale(${d.s})`} opacity="0.85">
+              <circle cx="0" cy="-4" r="2.6" fill="#FFFFFF" />
+              <circle cx="3.8" cy="-1" r="2.6" fill="#FFFFFF" />
+              <circle cx="2.4" cy="3.2" r="2.6" fill="#FFFFFF" />
+              <circle cx="-2.4" cy="3.2" r="2.6" fill="#FFFFFF" />
+              <circle cx="-3.8" cy="-1" r="2.6" fill="#FFFFFF" />
+              <circle cx="0" cy="0" r="2.3" fill="#F9D661" />
+            </g>
+          ))}
         </svg>
       </div>
 
-      {/* Night scenic layer with fireflies (shown in dark mode) */}
+      {/* Night scenic layer: Moonlit farm with twinkling stars & fireflies */}
       <div className="farm-night absolute inset-0">
         <div
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, #0E1320 0%, #141D26 44%, #15211D 78%, #101A15 100%)',
+              'linear-gradient(180deg, #0D1426 0%, #142230 44%, #15251E 78%, #0E1B15 100%)',
           }}
         />
         <svg
@@ -143,62 +200,74 @@ export function FarmBackdrop() {
           preserveAspectRatio="xMidYMax slice"
           fill="none"
         >
-          {/* Soft stars */}
-          <g fill="#F8F1D8">
+          {/* Twinkling stars */}
+          <g fill="#FFF6DC">
             {STARS.map((s, i) => (
-              <circle key={i} cx={s.cx} cy={s.cy} r={s.r} opacity={s.o} />
+              <circle
+                key={i}
+                cx={s.cx}
+                cy={s.cy}
+                r={s.r}
+                className="star-twinkle"
+                style={{ animationDelay: s.d }}
+              />
             ))}
           </g>
 
-          {/* Crescent moon */}
-          <g transform="translate(950, 96)">
-            <circle cx="0" cy="0" r="56" fill="#FDE68A" opacity="0.1" />
-            <circle cx="0" cy="0" r="34" fill="#FDE68A" opacity="0.18" />
+          {/* Soft crescent moon */}
+          <g transform="translate(952, 98)">
+            <circle cx="0" cy="0" r="72" fill="#FDE68A" opacity="0.08" />
+            <circle cx="0" cy="0" r="42" fill="#FDE68A" opacity="0.16" />
             <path
               d="M12 -22C2 -20 -6 -10 -6 2C-6 15 4 26 17 26C21 26 25 25 28 23C23 29 15 33 6 33C-10 33 -23 20 -23 4C-23 -12 -10 -25 6 -25C8 -25 10 -23 12 -22Z"
-              fill="#FBE4A0"
+              fill="#FBE7A6"
             />
           </g>
 
-          {/* Far dark hill */}
+          {/* Far hill */}
           <path
-            d="M0 455C180 392 360 404 540 442C720 480 940 392 1200 436V600H0V455Z"
-            fill="#1A2824"
+            d="M0 448C170 384 365 394 555 438C745 480 945 386 1200 434V600H0V448Z"
+            fill="#1B2B28"
           />
 
-          {/* Barn silhouette with warm lit window */}
-          <g transform="translate(885, 382)">
-            <rect x="0" y="28" width="68" height="44" rx="2" fill="#18201E" />
-            <path d="M-8 31L34 2L76 31H-8Z" fill="#121817" />
-            <rect x="27" y="20" width="14" height="12" rx="1.5" fill="#F5C451" opacity="0.82" />
-            <rect x="26" y="48" width="16" height="20" rx="1.5" fill="#F5C451" opacity="0.5" />
+          {/* Cozy barn silhouette with warm golden windows + light spill */}
+          <g transform="translate(874, 378)">
+            <ellipse cx="38" cy="76" rx="52" ry="12" fill="#F5C451" opacity="0.12" />
+            <rect x="0" y="28" width="76" height="48" rx="4" fill="#182120" />
+            <path d="M-9 31L38 2L85 31H-9Z" fill="#121919" />
+            <path
+              d="M38 29C38 29 31 24.5 31 20.5C31 18.2 32.8 16.5 35 16.5C36.4 16.5 37.5 17.3 38 18.4C38.5 17.3 39.6 16.5 41 16.5C43.2 16.5 45 18.2 45 20.5C45 24.5 38 29 38 29Z"
+              fill="#F9D060"
+              opacity="0.9"
+            />
+            <rect x="28" y="50" width="20" height="24" rx="2" fill="#F5C451" opacity="0.52" />
           </g>
 
-          {/* Mid dark hill */}
+          {/* Mid hill */}
           <path
-            d="M0 502C220 446 460 460 680 494C890 526 1040 470 1200 492V600H0V502Z"
-            fill="#16241D"
+            d="M0 494C230 440 470 456 695 492C910 526 1055 470 1200 492V600H0V494Z"
+            fill="#16261E"
           />
 
-          {/* Wooden fence silhouette */}
-          <g fill="#221F1A" opacity="0.9">
-            <rect x="110" y="492" width="6" height="32" rx="2" />
-            <rect x="170" y="486" width="6" height="34" rx="2" />
-            <rect x="230" y="482" width="6" height="36" rx="2" />
-            <rect x="290" y="486" width="6" height="34" rx="2" />
-            <rect x="350" y="492" width="6" height="32" rx="2" />
-            <rect x="96" y="497" width="274" height="4.5" rx="2" />
-            <rect x="96" y="509" width="274" height="4.5" rx="2" />
+          {/* Fence silhouette */}
+          <g fill="#221E1A" opacity="0.9">
+            <rect x="92" y="492" width="7" height="34" rx="3" />
+            <rect x="150" y="486" width="7" height="36" rx="3" />
+            <rect x="208" y="482" width="7" height="38" rx="3" />
+            <rect x="266" y="486" width="7" height="36" rx="3" />
+            <rect x="324" y="492" width="7" height="34" rx="3" />
+            <rect x="78" y="498" width="268" height="5" rx="2.5" />
+            <rect x="78" y="511" width="268" height="5" rx="2.5" />
           </g>
 
-          {/* Foreground dark pasture */}
+          {/* Foreground dark meadow */}
           <path
-            d="M0 538C280 510 620 520 920 546C1040 556 1130 544 1200 536V600H0V538Z"
-            fill="#111D16"
+            d="M0 534C285 506 630 518 930 544C1050 554 1135 540 1200 532V600H0V534Z"
+            fill="#0F1C14"
           />
         </svg>
 
-        {/* Animated Fireflies (đom đóm) */}
+        {/* Animated golden fireflies (đom đóm) */}
         <div className="absolute inset-0 overflow-hidden">
           {FIREFLIES.map((f, idx) => {
             const style = {
@@ -211,7 +280,13 @@ export function FarmBackdrop() {
               animationDuration: `${f.floatDur}, ${f.glowDur}`,
               animationDelay: `${f.delay}, ${f.delay}`,
             } as CSSProperties;
-            return <span key={idx} className="firefly" style={style} />;
+            return (
+              <span
+                key={idx}
+                className={`firefly ${f.bokeh ? 'firefly-bokeh' : ''}`}
+                style={style}
+              />
+            );
           })}
         </div>
       </div>

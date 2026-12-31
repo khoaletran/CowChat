@@ -44,7 +44,7 @@ export function AvatarBadge({ sender, size = 34, className = '' }: AvatarBadgePr
   if (sender === 'anti') {
     return (
       <div
-        className={`flex shrink-0 items-center justify-center rounded-xl border border-[var(--border)] ${className}`}
+        className={`flex shrink-0 items-center justify-center rounded-full ring-2 ring-white/90 shadow-[var(--shadow-sm)] dark:ring-white/15 ${className}`}
         style={{ width: size, height: size, backgroundColor: 'var(--anti-bg)' }}
         title="Anti"
       >
@@ -69,7 +69,7 @@ export function AvatarBadge({ sender, size = 34, className = '' }: AvatarBadgePr
   if (sender === 'codex') {
     return (
       <div
-        className={`flex shrink-0 items-center justify-center rounded-xl border border-[var(--border)] ${className}`}
+        className={`flex shrink-0 items-center justify-center rounded-full ring-2 ring-white/90 shadow-[var(--shadow-sm)] dark:ring-white/15 ${className}`}
         style={{ width: size, height: size, backgroundColor: 'var(--codex-bg)' }}
         title="Codex"
       >
@@ -101,7 +101,7 @@ export function AvatarBadge({ sender, size = 34, className = '' }: AvatarBadgePr
   // Boss: friendly farmer with straw hat
   return (
     <div
-      className={`flex shrink-0 items-center justify-center rounded-xl border border-[var(--border)] ${className}`}
+      className={`flex shrink-0 items-center justify-center rounded-full ring-2 ring-white/90 shadow-[var(--shadow-sm)] dark:ring-white/15 ${className}`}
       style={{ width: size, height: size, backgroundColor: 'var(--boss-bg)' }}
       title="Đại ca"
     >

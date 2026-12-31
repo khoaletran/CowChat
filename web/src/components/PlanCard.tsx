@@ -87,7 +87,7 @@ export function PlanCard({
   };
 
   return (
-    <div className="mt-2 w-full max-w-xl rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4">
+    <div className="mt-2.5 w-full max-w-xl rounded-3xl border border-[var(--border-strong)] bg-[var(--surface)]/95 p-4 shadow-[var(--shadow-card)] backdrop-blur-sm">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -246,7 +246,7 @@ export function PlanCard({
                 type="button"
                 disabled={busy}
                 onClick={() => void handleFinalize('approved')}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 text-[12px] font-medium text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
+                className="btn-tactile-primary inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[12px] font-bold disabled:opacity-50"
               >
                 <CheckCircle2 size={14} strokeWidth={1.5} />
                 Chốt kế hoạch

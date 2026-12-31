@@ -164,7 +164,7 @@ export function ChatWindow({
   return (
     <section className="flex h-full min-w-0 flex-1 flex-col bg-[var(--bg)]">
       {/* Header */}
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 md:h-14 md:flex-nowrap md:px-4 md:py-0">
+      <header className="milk-glass z-20 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-3 py-2.5 md:h-14 md:flex-nowrap md:px-4 md:py-0">
         <div className="flex min-w-0 items-center gap-2.5">
           <button
             type="button"
@@ -254,7 +254,7 @@ export function ChatWindow({
         <div className="relative z-10 h-full overflow-x-hidden overflow-y-auto px-3 py-4 md:px-6">
         <div className="chat-stream mx-auto flex w-full max-w-4xl flex-col gap-3">
           {!hasUserMessages && (
-            <div className="mx-auto my-2 w-full max-w-xl rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]">
+            <div className="mx-auto my-2 w-full max-w-xl rounded-3xl border border-[var(--border)] bg-[var(--surface)]/92 p-6 shadow-[var(--shadow-card)] backdrop-blur-md">
               <div className="flex flex-col items-center text-center">
                 <PastureEmptyArt className="mb-2" />
                 <h2 className="text-[16px] font-bold text-[var(--text-primary)]">
@@ -374,7 +374,7 @@ export function ChatWindow({
       </div>
 
       {/* Composer */}
-      <div className="border-t border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 md:px-4 md:py-3">
+      <div className="milk-glass z-20 border-t border-[var(--border)] px-3 py-2.5 md:px-4 md:py-3">
         <div className="relative mx-auto max-w-4xl">
           {showMention && (
             <div className="absolute bottom-full left-0 mb-2 w-64 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-1.5 shadow-[var(--shadow-md)]">
@@ -420,7 +420,7 @@ export function ChatWindow({
                   key={m.tag}
                   type="button"
                   onClick={() => appendQuickMention(m.tag)}
-                  className="font-mono-num rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-0.5 text-[11.5px] font-semibold transition-colors hover:border-[var(--accent)]"
+                  className="font-mono-num rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 text-[11.5px] font-semibold shadow-[var(--shadow-sm)] transition-colors hover:border-[var(--accent)]"
                   style={{ color: m.tone }}
                 >
                   {m.tag}
@@ -450,7 +450,7 @@ export function ChatWindow({
               onChange={(e) => handleInputChange(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="Nhắn tin, chọn @Anti hoặc @Codex để gọi trợ lý"
-              className="max-h-36 min-h-[40px] flex-1 resize-none rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2.5 text-[14px] leading-snug text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
+              className="max-h-36 min-h-[42px] flex-1 resize-none rounded-3xl border-[1.5px] border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2.5 text-[14px] leading-snug text-[var(--text-primary)] shadow-[var(--shadow-sm)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
             />
 
             <Button
