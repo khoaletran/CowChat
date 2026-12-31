@@ -292,10 +292,8 @@ export function createRoom(input: {
 }): Room {
   const id = `room-${randomUUID().slice(0, 8)}`;
   const ts = nowIso();
-  const antiRole =
-    input.antiRole?.trim() || 'Thiết kế UI/UX, bố cục, hệ màu và thành phần giao diện';
-  const codexRole =
-    input.codexRole?.trim() || 'Kiến trúc backend, logic nghiệp vụ, API, dữ liệu và kiểm thử';
+  const antiRole = input.antiRole?.trim() || '';
+  const codexRole = input.codexRole?.trim() || '';
   const maxTurns = Math.min(Math.max(Number(input.maxTurns || 6), 2), 16);
 
   db.prepare(`

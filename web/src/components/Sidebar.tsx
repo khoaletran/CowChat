@@ -3,6 +3,7 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { HelpCircle, Moon, Plus, Search, Settings, Sun, Trash2, X } from 'lucide-react';
 import { Folder } from 'lucide-react';
 import type { Room } from '../types';
+import { Button } from './ui/Primitives';
 import { CowLogo } from './FarmIcons';
 
 interface SidebarProps {
@@ -17,8 +18,6 @@ interface SidebarProps {
     name: string;
     description: string;
     workspacePath: string;
-    antiRole: string;
-    codexRole: string;
   }) => Promise<void>;
   onDeleteRoom: (roomId: string) => Promise<void>;
 }
@@ -61,12 +60,6 @@ export function Sidebar({
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [workspacePath, setWorkspacePath] = useState('');
-  const [antiRole, setAntiRole] = useState(
-    'Thiết kế UI/UX, bố cục, hệ màu và thành phần giao diện'
-  );
-  const [codexRole, setCodexRole] = useState(
-    'Kiến trúc backend, logic nghiệp vụ, API, dữ liệu và kiểm thử'
-  );
   const [creating, setCreating] = useState(false);
 
   const filtered = useMemo(() => {
@@ -89,8 +82,6 @@ export function Sidebar({
         name: name.trim(),
         description: description.trim(),
         workspacePath: workspacePath.trim(),
-        antiRole: antiRole.trim(),
-        codexRole: codexRole.trim(),
       });
       setName('');
       setDescription('');
@@ -245,24 +236,29 @@ export function Sidebar({
       </div>
 
       {showCreate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]">
           <form
             onSubmit={submitCreate}
-            className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5"
+            className="w-full max-w-md rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-md)]"
           >
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-[16px] font-semibold text-[var(--text-primary)]">Tạo phòng mới</h2>
+              <div>
+                <h2 className="text-[17px] font-bold text-[var(--text-primary)]">Tạo phòng mới</h2>
+                <p className="mt-0.5 text-[12px] text-[var(--text-muted)]">
+                  Vai trò của Anti và Codex sẽ phân trực tiếp trong đoạn chat
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => setShowCreate(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]"
               >
-                <X size={16} strokeWidth={1.5} />
+                <X size={16} strokeWidth={1.7} />
               </button>
             </div>
 
-            <div className="flex flex-col gap-3">
-              <label className="flex flex-col gap-1 text-[13px] text-[var(--text-secondary)]">
+            <div className="flex flex-col gap-3.5">
+              <label className="flex flex-col gap-1 text-[13px] font-semibold text-[var(--text-secondary)]">
                 Tên phòng
                 <input
                   required
@@ -270,68 +266,44 @@ export function Sidebar({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Ví dụ: Thiết kế trang giỏ hàng"
-                  className="h-9 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+                  className="h-10 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-[13.5px] font-normal text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
                 />
               </label>
 
-              <label className="flex flex-col gap-1 text-[13px] text-[var(--text-secondary)]">
+              <label className="flex flex-col gap-1 text-[13px] font-semibold text-[var(--text-secondary)]">
                 Mô tả ngắn
                 <input
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Mục tiêu cần bàn và chốt"
-                  className="h-9 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+                  className="h-10 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-[13.5px] font-normal text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
                 />
               </label>
 
-              <label className="flex flex-col gap-1 text-[13px] text-[var(--text-secondary)]">
-                Thư mục dự án (tùy chọn)
-              </label>
-              <div className="flex min-w-0 items-center gap-2">
-                <input aria-label="Thư mục dự án"
-                  value={workspacePath}
-                  onChange={(e) => setWorkspacePath(e.target.value)}
-                  placeholder="Chưa chọn thư mục"
-                  className="min-w-0 flex-1 h-9 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 font-mono-num text-[12.5px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
-                />
-                <FolderPicker onPick={setWorkspacePath} />
+              <div className="flex flex-col gap-1.5">
+                <span className="text-[13px] font-semibold text-[var(--text-secondary)]">
+                  Thư mục dự án (tùy chọn)
+                </span>
+                <div className="flex min-w-0 items-center gap-2">
+                  <input
+                    aria-label="Thư mục dự án"
+                    value={workspacePath}
+                    onChange={(e) => setWorkspacePath(e.target.value)}
+                    placeholder="Chưa chọn thư mục"
+                    className="font-mono-num h-10 min-w-0 flex-1 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-[12px] font-normal text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+                  />
+                  <FolderPicker onPick={setWorkspacePath} size="md" />
+                </div>
               </div>
-
-              <label className="flex flex-col gap-1 text-[13px] text-[var(--text-secondary)]">
-                Vai trò của Anti
-                <input
-                  value={antiRole}
-                  onChange={(e) => setAntiRole(e.target.value)}
-                  className="h-9 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
-                />
-              </label>
-
-              <label className="flex flex-col gap-1 text-[13px] text-[var(--text-secondary)]">
-                Vai trò của Codex
-                <input
-                  value={codexRole}
-                  onChange={(e) => setCodexRole(e.target.value)}
-                  className="h-9 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
-                />
-              </label>
-
             </div>
 
-            <div className="mt-5 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowCreate(false)}
-                className="h-9 rounded-lg border border-[var(--border)] px-4 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-subtle)]"
-              >
+            <div className="mt-6 flex justify-end gap-2">
+              <Button variant="secondary" onClick={() => setShowCreate(false)}>
                 Hủy
-              </button>
-              <button
-                type="submit"
-                disabled={creating || !name.trim()}
-                className="h-9 rounded-lg bg-[var(--accent)] px-4 text-[13px] font-medium text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
-              >
+              </Button>
+              <Button type="submit" variant="primary" disabled={creating || !name.trim()}>
                 {creating ? 'Đang tạo' : 'Tạo phòng'}
-              </button>
+              </Button>
             </div>
           </form>
         </div>

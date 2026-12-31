@@ -327,8 +327,8 @@ export default function App() {
     name: string;
     description: string;
     workspacePath: string;
-    antiRole: string;
-    codexRole: string;
+    antiRole?: string;
+    codexRole?: string;
     maxTurns?: number;
   }) => {
     try {
